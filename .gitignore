@@ -45,3 +45,7 @@ temp/
 
 # Private project command notes
 PROJECT-COMMANDS.md
+
+.agents/
+.claude/
+.windsurf/

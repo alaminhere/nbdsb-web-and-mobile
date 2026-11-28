@@ -1,0 +1,273 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+enum BloodGroup {
+  A_POS  @map("A+")
+  A_NEG  @map("A-")
+  B_POS  @map("B+")
+  B_NEG  @map("B-")
+  O_POS  @map("O+")
+  O_NEG  @map("O-")
+  AB_POS @map("AB+")
+  AB_NEG @map("AB-")
+}
+
+enum Gender {
+  male
+  female
+  other
+}
+
+enum UserRole {
+  user
+  moderator
+  admin
+  superAdmin
+}
+
+enum UserStatus {
+  active
+  suspended
+  banned
+}
+
+enum AuthCodeType {
+  email_verify
+  password_reset
+}
+
+enum Urgency {
+  normal
+  urgent
+  critical
+}
+
+enum RequestStatus {
+  pending
+  approved
+  rejected
+  completed
+  cancelled
+}
+
+enum NotificationType {
+  blood_request_pending
+  request_approved
+  request_rejected
+  new_blood_request
+  new_campaign
+  new_message
+}
+
+model User {
+  id           String     @id @default(cuid())
+  name         String     @db.VarChar(120)
+  email        String     @unique @db.VarChar(190)
+  passwordHash String     @db.VarChar(255)
+  phone        String     @db.VarChar(20)
+  avatar       Json?
+  role         UserRole   @default(user)
+  status       UserStatus @default(active)
+
+  donorProfile           DonorProfile?
+  sessions               Session[]
+  authCodes              AuthCode[]
+  bloodRequests          BloodRequest[]
+  donations              Donation[]
+  donationLikes          DonationLike[]
+  conversationsAsUserOne Conversation[] @relation("ConvUserOne")
+  conversationsAsUserTwo Conversation[] @relation("ConvUserTwo")
+  sentMessages           Message[]
+  notifications          Notification[]
+  campaigns              Campaign[]
+
+  @@index([phone])
+  @@index([role])
+}
+
+model DonorProfile {
+  id               String     @id @default(cuid())
+  userId           String     @unique
+  gender           Gender?
+  about            String?    @db.VarChar(250)
+  bloodGroup       BloodGroup
+  division         String?    @db.VarChar(60)
+  district         String?    @db.VarChar(60)
+  donationCount    String?
+  lastDonationDate DateTime?  @db.Date
+  isAvailable      Boolean    @default(true)
+  pushEnabled      Boolean    @default(true)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now()) @db.DateTime(0)
+  updatedAt DateTime @updatedAt @db.DateTime(0)
+
+  @@index([bloodGroup, district, isAvailable])
+}
+
+model TempUser {
+  id           String   @id @default(cuid())
+  name         String   @db.VarChar(120)
+  email        String   @unique @db.VarChar(190)
+  phone        String   @db.VarChar(20)
+  password     String   @db.VarChar(255)
+  otp          String   @db.VarChar(255)
+  otpExpiresAt DateTime @db.DateTime(0)
+
+  @@index([otpExpiresAt])
+}
+
+model Session {
+  id           String    @id @default(cuid())
+  userId       String
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  deviceId     String
+  clientType   String
+  deviceName   String?
+  ip           String?
+  pushToken    String?
+  revokedAt    DateTime?
+  lastActiveAt DateTime  @default(now())
+  createdAt    DateTime  @default(now())
+
+  @@unique([userId, deviceId])
+  @@index([userId])
+}
+
+model AuthCode {
+  id        String       @id @default(cuid())
+  userId    String
+  type      AuthCodeType
+  code      String       @db.VarChar(255)
+  expiresAt DateTime     @db.DateTime(0)
+  createdAt DateTime     @default(now()) @db.DateTime(0)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, type])
+}
+
+model BloodRequest {
+  id           String        @id @default(cuid())
+  requesterId  String
+  patientName  String        @db.VarChar(120)
+  bloodGroup   BloodGroup
+  unitsNeeded  Int           @default(1) @db.UnsignedTinyInt
+  hospitalName String        @db.VarChar(160)
+  division     String?       @db.VarChar(60)
+  district     String?       @db.VarChar(60)
+  contactPhone String        @db.VarChar(20)
+  details      String?       @db.Text
+  urgency      Urgency       @default(normal)
+  neededDate   DateTime?     @db.Date
+  status       RequestStatus @default(pending)
+  createdAt    DateTime      @default(now()) @db.DateTime(0)
+
+  requester User       @relation(fields: [requesterId], references: [id], onDelete: Cascade)
+  donations Donation[]
+
+  @@index([requesterId, status])
+  @@index([bloodGroup, district])
+  @@index([createdAt])
+}
+
+model Donation {
+  id             String         @id @default(cuid())
+  donorId        String
+  donationDate   DateTime       @db.Date
+  units          String
+  coverImage     Json?
+  place          String?        @db.VarChar(160)
+  donationCount  String?
+  note           String?        @db.VarChar(255)
+  createdAt      DateTime       @default(now()) @db.DateTime(0)
+  donor          User           @relation(fields: [donorId], references: [id], onDelete: Cascade)
+  donationLikes  DonationLike[]
+  bloodRequest   BloodRequest?  @relation(fields: [bloodRequestId], references: [id])
+  bloodRequestId String?
+
+  @@index([donorId, donationDate])
+  @@index([createdAt])
+}
+
+model DonationLike {
+  id         String   @id @default(cuid())
+  donationId String
+  userId     String
+  createdAt  DateTime @default(now()) @db.DateTime(0)
+
+  donation Donation @relation(fields: [donationId], references: [id], onDelete: Cascade)
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([donationId, userId])
+  @@index([userId])
+}
+
+model Conversation {
+  id                String   @id @default(cuid())
+  userOneId         String
+  userTwoId         String
+  userOneLastReadAt DateTime @default(now())
+  userTwoLastReadAt DateTime @default(now())
+  userOne           User     @relation("ConvUserOne", fields: [userOneId], references: [id], onDelete: Cascade)
+  userTwo           User     @relation("ConvUserTwo", fields: [userTwoId], references: [id], onDelete: Cascade)
+  lastMessage       String?
+  lastMessageAt     DateTime @default(now())
+  createdAt         DateTime @default(now())
+
+  messages Message[]
+
+  @@unique([userOneId, userTwoId])
+  @@index([userTwoId])
+  @@index([lastMessageAt])
+}
+
+model Message {
+  id             String   @id @default(cuid())
+  conversationId String
+  senderId       String
+  content        String   @db.Text
+  createdAt      DateTime @default(now())
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender       User         @relation(fields: [senderId], references: [id])
+
+  @@index([conversationId, createdAt])
+}
+
+model Notification {
+  id        String           @id @default(cuid())
+  userId    String
+  type      NotificationType
+  title     String           @db.VarChar(160)
+  body      String?          @db.VarChar(255)
+  data      Json?            @default("{}")
+  isRead    Boolean          @default(false)
+  createdAt DateTime         @default(now()) @db.DateTime(0)
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isRead, createdAt])
+  @@index([createdAt])
+}
+
+model Campaign {
+  id         String   @id @default(cuid())
+  authorId   String
+  title      String   @db.VarChar(200)
+  slug       String   @unique @db.VarChar(220)
+  content    String   @db.MediumText
+  image      Json?
+  isFeatured Boolean  @default(false)
+  createdAt  DateTime @default(now()) @db.DateTime(0)
+
+  author User @relation(fields: [authorId], references: [id], onDelete: Restrict)
+
+  @@index([isFeatured, createdAt])
+}
