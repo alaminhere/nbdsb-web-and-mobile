@@ -13,7 +13,10 @@ const config = {
     host: process.env.DATABASE_HOST ?? 'localhost',
     port: Number(process.env.DATABASE_PORT ?? 3306),
   },
-
+  google: {
+    webClientId: process.env.WEB_CLIENT_DI ?? '',
+    androidClientId: process.env.ANDROID_CLIENT_ID ?? '',
+  },
   jwt: {
     secret: process.env.JWT_SECRET ?? '',
     accessExpirationSeconds:

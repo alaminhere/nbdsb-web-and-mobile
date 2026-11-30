@@ -24,6 +24,10 @@ enum Gender {
   other
 }
 
+enum AuthProvider {
+  google
+}
+
 enum UserRole {
   user
   moderator
@@ -65,12 +69,25 @@ enum NotificationType {
   new_message
 }
 
+model AuthAccount {
+  id                String       @id @default(cuid())
+  userId            String
+  provider          AuthProvider
+  providerAccountId String       @db.VarChar(255)
+  createdAt         DateTime     @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+}
+
 model User {
   id           String     @id @default(cuid())
   name         String     @db.VarChar(120)
   email        String     @unique @db.VarChar(190)
-  passwordHash String     @db.VarChar(255)
-  phone        String     @db.VarChar(20)
+  passwordHash String?    @db.VarChar(255)
+  phone        String?    @db.VarChar(20)
   avatar       Json?
   role         UserRole   @default(user)
   status       UserStatus @default(active)
@@ -86,6 +103,7 @@ model User {
   sentMessages           Message[]
   notifications          Notification[]
   campaigns              Campaign[]
+  authAccounts           AuthAccount[]
 
   @@index([phone])
   @@index([role])
@@ -102,7 +120,6 @@ model DonorProfile {
   donationCount    String?
   lastDonationDate DateTime?  @db.Date
   isAvailable      Boolean    @default(true)
-  pushEnabled      Boolean    @default(true)
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -133,6 +150,7 @@ model Session {
   deviceName   String?
   ip           String?
   pushToken    String?
+  pushEnabled  Boolean   @default(true)
   revokedAt    DateTime?
   lastActiveAt DateTime  @default(now())
   createdAt    DateTime  @default(now())
@@ -145,7 +163,7 @@ model AuthCode {
   id        String       @id @default(cuid())
   userId    String
   type      AuthCodeType
-  code      String       @db.VarChar(255)
+  otp       String       @db.VarChar(255)
   expiresAt DateTime     @db.DateTime(0)
   createdAt DateTime     @default(now()) @db.DateTime(0)
 

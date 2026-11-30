@@ -28,6 +28,7 @@ export const permissions: PermissionResponse[] = [
       bloodRequests: { view: true, edit: true, delete: true, approval: true },
       donations: { view: true, create: true, edit: true, delete: true },
       users: { view: true, create: true, edit: true, delete: true },
+      settings: { view: true, edit: true },
     },
   },
 ];

@@ -1,6 +1,12 @@
+import type { Permissions, Role } from './permission.types.ts';
+
 declare global {
   namespace Express {
-    interface Request {
+    interface Locals {
+      userId: string;
+      sessionId?: string;
+      role: Role;
+      permissions?: Permissions;
       deviceId?: string;
     }
   }

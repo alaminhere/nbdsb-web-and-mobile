@@ -64,10 +64,18 @@ export const errorConverter = (
         break;
 
       default:
+        if (config.env === 'development') {
+          console.error('Unhandled Prisma Error:', {
+            code: error.code,
+            message: error.message,
+            meta: error.meta,
+          });
+        }
+
         error = new ApiError(
-          HttpStatus.BAD_REQUEST,
+          HttpStatus.INTERNAL_SERVER_ERROR,
           'Database request failed',
-          true,
+          false,
           error.stack,
         );
     }
