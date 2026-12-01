@@ -1,9 +1,5 @@
 import { z } from 'zod';
-import {
-  bloodGroupSchema,
-  genderSchema,
-  paginationSchema,
-} from './common.validator.js';
+import { bloodGroupSchema, genderSchema } from './common.validator.js';
 
 export const createDonorProfileSchema = z.object({
   gender: genderSchema.nullable().optional(),
@@ -11,16 +7,17 @@ export const createDonorProfileSchema = z.object({
   bloodGroup: bloodGroupSchema,
   division: z.string().max(60).nullable().optional(),
   district: z.string().max(60).nullable().optional(),
-  donationCount: z.string().optional(),
-  lastDonationDate: z.string().datetime().nullable().optional(),
-  isAvailable: z.boolean().optional().default(true),
+  donationCount: z.number().int().min(0).optional(),
+  lastDonationDate: z.coerce
+    .date()
+    .refine(d => d <= new Date(), 'Date cannot be in the future')
+    .nullable()
+    .optional(),
+  isAvailable: z.boolean().optional(),
 });
 
-export const updateDonorProfileSchema = createDonorProfileSchema.partial();
-
-export const donorsQuerySchema = paginationSchema.extend({
-  group: bloodGroupSchema.optional(),
-  name: z.string().trim().optional(),
-  division: z.string().optional(),
-  district: z.string().optional(),
-});
+export const updateDonorProfileSchema = createDonorProfileSchema
+  .partial()
+  .refine(data => Object.keys(data).length > 0, {
+    message: 'At least one field is required',
+  });

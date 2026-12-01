@@ -5,11 +5,13 @@ import express, {
 } from 'express';
 import { generalLimiter } from '../middlewares/rateLimit.js';
 import authRouter from './auth.routes.js';
+import userRouter from './user.routes.js';
 
 const rootRoutes = express.Router();
 rootRoutes.use(generalLimiter);
 
 rootRoutes.use('/auth', authRouter);
+rootRoutes.use('/users', userRouter);
 
 rootRoutes.get(
   '/',

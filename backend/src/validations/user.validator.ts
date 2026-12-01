@@ -13,11 +13,7 @@ export const updateProfileSchema = z
   .object({
     name: z.string().trim().min(2).max(120).optional(),
     email: z.string().trim().email().optional(),
-    phone: z
-      .string()
-      .trim()
-      .regex(/^01[3-9]\d{8}$/, 'Invalid BD phone')
-      .optional(),
+    phone: z.string().trim().min(1).optional(),
     avatar: imageAssetSchema.nullable().optional(),
   })
   .strict();
@@ -58,3 +54,13 @@ export const updateUserStatusSchema = z.object({
   status: userStatusSchema,
   role: userRoleSchema,
 });
+
+export const pushTokenSchema = z.object({
+  token: z
+    .string({ error: 'Push token is required' })
+    .trim()
+    .min(1, 'Push token is required')
+    .max(512, 'Invalid push token'),
+});
+
+export type PushTokenInput = z.infer<typeof pushTokenSchema>;

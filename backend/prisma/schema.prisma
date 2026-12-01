@@ -117,7 +117,7 @@ model DonorProfile {
   bloodGroup       BloodGroup
   division         String?    @db.VarChar(60)
   district         String?    @db.VarChar(60)
-  donationCount    String?
+  donationCount    Int        @default(0) @db.UnsignedTinyInt
   lastDonationDate DateTime?  @db.Date
   isAvailable      Boolean    @default(true)
 
@@ -149,7 +149,7 @@ model Session {
   clientType   String
   deviceName   String?
   ip           String?
-  pushToken    String?
+  pushToken    String?   @db.VarChar(512)
   pushEnabled  Boolean   @default(true)
   revokedAt    DateTime?
   lastActiveAt DateTime  @default(now())
@@ -200,10 +200,10 @@ model Donation {
   id             String         @id @default(cuid())
   donorId        String
   donationDate   DateTime       @db.Date
-  units          String
+  units          Int            @default(1) @db.UnsignedTinyInt
   coverImage     Json?
   place          String?        @db.VarChar(160)
-  donationCount  String?
+  donationCount  Int            @default(1) @db.UnsignedTinyInt
   note           String?        @db.VarChar(255)
   createdAt      DateTime       @default(now()) @db.DateTime(0)
   donor          User           @relation(fields: [donorId], references: [id], onDelete: Cascade)
