@@ -63,4 +63,11 @@ export const pushTokenSchema = z.object({
     .max(512, 'Invalid push token'),
 });
 
+export const donorsQuerySchema = paginationSchema.extend({
+  name: z.string().optional(),
+  group: bloodGroupSchema.optional(),
+  division: z.string().optional(),
+  district: z.string().optional(),
+});
+
 export type PushTokenInput = z.infer<typeof pushTokenSchema>;
