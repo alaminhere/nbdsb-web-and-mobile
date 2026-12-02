@@ -25,13 +25,10 @@ export const createBloodRequestSchema = z.object({
   hospitalName: z.string().trim().min(2).max(160),
   division: z.string().trim().min(1, 'Division is required').max(60),
   district: z.string().trim().min(1, 'District is required').max(60),
-  contactPhone: z
-    .string()
-    .trim()
-    .regex(/^01[3-9]\d{8}$/, 'Invalid BD phone'),
+  contactPhone: z.string().trim().min(1, 'Phone number is required'),
   details: z.string().max(1000).nullable().optional(),
   urgency: urgencySchema.default('normal'),
-  neededDate: z.string().datetime().nullable().optional(),
+  neededDate: z.iso.date().nullable().optional(),
 });
 
 export const updateBloodRequestSchema = createBloodRequestSchema.partial();
