@@ -11,9 +11,9 @@ export const donationIdParamSchema = z.object({
 });
 
 export const createDonationSchema = z.object({
-  donationDate: z.string().datetime({ message: 'Valid date required' }),
+  donationDate: z.iso.date({ message: 'Valid date required' }),
   units: z.coerce.number().int().min(1).max(10),
-  donationCount: z.coerce.number().int().min(0),
+  donationCount: z.coerce.number().int().min(1),
   coverImage: imageAssetSchema.nullable().optional(),
   place: z.string().max(160).nullable().optional(),
   note: z.string().max(255).nullable().optional(),
