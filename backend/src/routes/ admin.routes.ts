@@ -19,6 +19,11 @@ import {
   adminGetDonations,
   adminUpdateDonation,
 } from '../controllers/adminDonation.controller.js';
+import {
+  adminCreateCampaign,
+  adminDeleteCampaign,
+  adminUpdateCampaign,
+} from '../controllers/adminCampaign.controller.js';
 
 const adminRouter = Router();
 
@@ -78,19 +83,39 @@ adminRouter.delete(
 
 adminRouter.get(
   '/donations',
-//  authorization('donations', 'view'),
+  authorization('donations', 'view'),
   adminGetDonations,
 );
 
 adminRouter.patch(
   '/donations/:id',
-//  authorization('donations', 'edit'),
+  authorization('donations', 'edit'),
   adminUpdateDonation,
 );
 adminRouter.delete(
   '/donations/:id',
-//  authorization('donations', 'delete'),
+  authorization('donations', 'delete'),
   adminDeleteDonation,
+);
+
+/*-----------------------------------------*
+ * admin campaign
+ *-----------------------------------------*/
+
+adminRouter.post(
+  '/campaigns',
+  authorization('campaigns', 'create'),
+  adminCreateCampaign,
+);
+adminRouter.patch(
+  '/campaigns/:id',
+  authorization('campaigns', 'edit'),
+  adminUpdateCampaign,
+);
+adminRouter.delete(
+  '/campaigns/:id',
+  authorization('campaigns', 'delete'),
+  adminDeleteCampaign,
 );
 
 export default adminRouter;
