@@ -36,6 +36,9 @@ export const updateBloodRequestSchema = createBloodRequestSchema.partial();
 export const approveBloodRequestSchema = z.object({
   status: requestStatusSchema,
 });
+export const adminRequestSchema = bloodRequestsQuerySchema.extend({
+  status: requestStatusSchema.optional(),
+});
 
 export const myBloodRequestsQuerySchema = paginationSchema;
 

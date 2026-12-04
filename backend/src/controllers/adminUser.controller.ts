@@ -114,8 +114,10 @@ export const adminGetUserById = async (
       },
     });
     if (!user) throw new ApiError(404, 'User not found');
-
-    return sendResponse(res, 200, true, 'User fetched successfully', { user });
+    const { donorProfile, ...rest } = user;
+    return sendResponse(res, 200, true, 'User fetched successfully', {
+      user: { ...rest, ...donorProfile },
+    });
   } catch (err) {
     next(err);
   }
