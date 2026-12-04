@@ -10,6 +10,7 @@ import bloodRequestRouter from './bloodRequest.routes.js';
 import donationRouter from './donation.routes.js';
 import donorRouter from './donor.routes.js';
 import campaignRouter from './campaign.routes.js';
+import notificationRouter from './notification.routes.js';
 
 const rootRoutes = express.Router();
 rootRoutes.use(generalLimiter);
@@ -20,6 +21,7 @@ rootRoutes.use('/blood-requests', bloodRequestRouter);
 rootRoutes.use('/donations', donationRouter);
 rootRoutes.use('/donors', donorRouter);
 rootRoutes.use('/campaigns', campaignRouter);
+rootRoutes.use('/notifications', notificationRouter);
 
 rootRoutes.get(
   '/',
