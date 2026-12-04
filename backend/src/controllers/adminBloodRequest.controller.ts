@@ -86,43 +86,6 @@ export const adminGetBloodRequests = async (
 };
 
 /*-----------------------------------------*
- * request details (any status)
- *-----------------------------------------*/
-export const adminGetBloodRequestById = async (
-  req: Request,
-  res: Response,
-  next: NextFunction,
-) => {
-  try {
-    const id = String(req.params.id);
-    const request = await prisma.bloodRequest.findUnique({
-      where: { id },
-      select: {
-        ...listSelect,
-        contactPhone: true,
-        details: true,
-        requester: {
-          select: {
-            id: true,
-            name: true,
-            email: true,
-            phone: true,
-            avatar: true,
-          },
-        },
-      },
-    });
-    if (!request) throw new ApiError(404, 'Blood request not found');
-
-    return sendResponse(res, 200, true, 'Blood request fetched successfully', {
-      request: withDate(request),
-    });
-  } catch (err) {
-    next(err);
-  }
-};
-
-/*-----------------------------------------*
  * staff edits the content of a request
  *-----------------------------------------*/
 export const adminUpdateBloodRequest = async (

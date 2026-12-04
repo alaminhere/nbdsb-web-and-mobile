@@ -10,11 +10,15 @@ import {
 } from '../controllers/adminUser.controller.js';
 import {
   adminDeleteBloodRequest,
-  adminGetBloodRequestById,
   adminGetBloodRequests,
   adminUpdateBloodRequest,
   adminUpdateBloodRequestStatus,
 } from '../controllers/adminBloodRequest.controller.js';
+import {
+  adminDeleteDonation,
+  adminGetDonations,
+  adminUpdateDonation,
+} from '../controllers/adminDonation.controller.js';
 
 const adminRouter = Router();
 
@@ -51,11 +55,7 @@ adminRouter.get(
   authorization('bloodRequests', 'view'),
   adminGetBloodRequests,
 );
-adminRouter.get(
-  '/blood-requests/:id',
-  authorization('bloodRequests', 'view'),
-  adminGetBloodRequestById,
-);
+
 adminRouter.patch(
   '/blood-requests/:id',
   authorization('bloodRequests', 'edit'),
@@ -70,6 +70,27 @@ adminRouter.delete(
   '/blood-requests/:id',
   authorization('bloodRequests', 'delete'),
   adminDeleteBloodRequest,
+);
+
+/*-----------------------------------------*
+ * admin donation
+ *-----------------------------------------*/
+
+adminRouter.get(
+  '/donations',
+//  authorization('donations', 'view'),
+  adminGetDonations,
+);
+
+adminRouter.patch(
+  '/donations/:id',
+//  authorization('donations', 'edit'),
+  adminUpdateDonation,
+);
+adminRouter.delete(
+  '/donations/:id',
+//  authorization('donations', 'delete'),
+  adminDeleteDonation,
 );
 
 export default adminRouter;
