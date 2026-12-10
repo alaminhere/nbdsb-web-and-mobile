@@ -10,6 +10,7 @@ import {
   updateUserStatusSchema,
 } from '../validations/user.validator.js';
 import { deleteUserCascade } from '../helpers/deleteUserCascade.js';
+// import { getIO, emitSessionRevoked, disconnectUser } from '../socket/index.js';
 
 /*-----------------------------------------*
  * helpers
@@ -196,13 +197,18 @@ export const adminUpdateUser = async (
 
     // const io = getIO();
     // io.to(`user:${id}`).emit('user:updated', { userId: id });
-    // for (const s of revokedSessions)
-    //   io.to(`session:${s.id}`).emit('session:revoked', { sessionId: s.id });
+
+    // for (const s of revokedSessions) emitSessionRevoked(s.id);
+
     // if (target.donorProfile && statusChanged) {
     //   if (status !== 'active')
-    //     io.to('donors:public').emit('donor:deleted', { donorId: target.donorProfile.id });
+    //     io.to('donors:public').emit('donor:deleted', {
+    //       donorId: target.donorProfile.id,
+    //     });
     //   else
-    //     io.to('donors:public').emit('donor:created', { donorId: target.donorProfile.id });
+    //     io.to('donors:public').emit('donor:created', {
+    //       donorId: target.donorProfile.id,
+    //     });
     // }
 
     return sendResponse(res, 200, true, 'User updated successfully', { user });
@@ -244,29 +250,51 @@ export const adminDeleteUser = async (
         403,
         'A super admin account cannot be deleted from here',
       );
-
+    if (RANK[actor.role] <= RANK[target.role])
+      throw new ApiError(
+        403,
+        'You cannot delete a user with an equal or higher role',
+      );
     // getIO().to(`user:${id}`).emit('user:deleted', { userId: id });
 
     const result = await deleteUserCascade(id);
     if (!result) throw new ApiError(404, 'User not found');
 
     // const io = getIO();
+
+    // io.to(`user:${id}`).emit('user:deleted', { userId: id });
+
     // if (result.donorProfileId)
-    //   io.to('donors:public').emit('donor:deleted', { donorId: result.donorProfileId });
+    //   io.to('donors:public').emit('donor:deleted', {
+    //     donorId: result.donorProfileId,
+    //   });
+
     // for (const c of result.conversations) {
-    //   io.to(`user:${c.userOneId}`).to(`user:${c.userTwoId}`).to(`conversation:${c.id}`)
+    //   io.to(`user:${c.userOneId}`)
+    //     .to(`user:${c.userTwoId}`)
+    //     .to(`conversation:${c.id}`)
     //     .emit('conversation:deleted', { conversationId: c.id });
     // }
     // for (const requestId of result.bloodRequestIds)
-    //   io.to('blood-requests:public').to('admins').to('moderators').to(`blood-request:${requestId}`)
+    //   io.to('blood-requests:public')
+    //     .to('admins')
+    //     .to('moderators')
+    //     .to(`blood-request:${requestId}`)
     //     .emit('blood-request:deleted', { requestId });
     // for (const donationId of result.donationIds)
-    //   io.to('donations:public').to('admins').to('moderators').to(`donation:${donationId}`)
+    //   io.to('donations:public')
+    //     .to('admins')
+    //     .to('moderators')
+    //     .to(`donation:${donationId}`)
     //     .emit('donation:deleted', { donationId });
     // for (const campaignId of result.campaignIds)
-    //   io.to('campaigns:public').to('admins').to('moderators').to(`campaign:${campaignId}`)
+    //   io.to('campaigns:public')
+    //     .to('admins')
+    //     .to('moderators')
+    //     .to(`campaign:${campaignId}`)
     //     .emit('campaign:deleted', { campaignId });
-    // io.in(`user:${id}`).disconnectSockets(true);
+
+    // disconnectUser(id);
 
     return sendResponse(res, 200, true, 'User deleted successfully');
   } catch (err) {

@@ -9,6 +9,7 @@ import compression from 'compression';
 import notFound from './middlewares/notFound.js';
 import { errorConverter, errorHandler } from './middlewares/errorHandler.js';
 import rootRoutes from './routes/root.routes.js';
+import { initSocket } from './socket/socket.js';
 const app = express();
 
 if (config.env === 'production') {
@@ -41,10 +42,11 @@ const port = config.port;
 connectDb()
   .then(() => {
     server = http.createServer(app);
+    initSocket(server);
     server.listen(port, () => {
       console.log(`Server is  running  :: http://localhost:${config.port}`);
-      // console.log(`API + socket on http://localhost:${config.port}`);
-      // console.log(`Environment :: ${config.env}`);
+      console.log(`API + socket on http://localhost:${config.port}`);
+      console.log(`Environment :: ${config.env}`);
     });
   })
   .catch(error => {
