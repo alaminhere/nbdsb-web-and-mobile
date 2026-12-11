@@ -33,6 +33,9 @@ const config = {
     apiKey: process.env.CLOUDINARY_API_KEY ?? '',
     apiSecret: process.env.CLOUDINARY_API_SECRET ?? '',
   },
+  firebase: {
+    firebaseServiceAccount: process.env.FIREBASE_SERVICE_ACCOUNT ?? '',
+  },
 };
 
 export default config;

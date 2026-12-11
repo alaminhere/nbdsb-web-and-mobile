@@ -12,6 +12,8 @@ import {
 import { createSlug } from '../helpers/slugify.js';
 import { toPublicId } from '../helpers/publicID.js';
 import { deleteCloudinaryImage } from '../helpers/cloudinary/deleteCloudinaryImage.js';
+import { getIO } from '../socket/socket.js';
+import { sendNotificationToAllUsers } from '../services/notification.service.js';
 
 /*-----------------------------------------*
  * create campaign
@@ -48,11 +50,18 @@ export const adminCreateCampaign = async (
       },
     });
 
-    // getIO()
-    //   .to('campaigns:public')
-    //   .to('admins')
-    //   .to('moderators')
-    //   .emit('campaign:created', { campaignId: campaign.id });
+    getIO()
+      .to('campaigns:public')
+      .to('admins')
+      .to('moderators')
+      .emit('campaign:created', { campaignId: campaign.id });
+
+    void sendNotificationToAllUsers(userId, {
+      type: 'new_campaign',
+      title: 'New campaign',
+      body: campaign.title,
+      data: { campaignId: campaign.id },
+    });
 
     return sendResponse(res, 201, true, 'Campaign created successfully', {
       campaign,

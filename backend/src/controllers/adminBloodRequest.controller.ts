@@ -9,6 +9,13 @@ import {
   approveBloodRequestSchema,
   updateBloodRequestSchema,
 } from '../validations/bloodRequest.validator.js';
+import { getIO } from '../socket/socket.js';
+import {
+  bloodLabel,
+  getDonorIdsByDivision,
+  sendNotification,
+} from '../services/notification.service.js';
+import { NOTIFICATION_TYPE } from '../constant/index.js';
 
 /*-----------------------------------------*
  * helpers
@@ -139,7 +146,17 @@ export const adminUpdateBloodRequestStatus = async (
 
     const existing = await prisma.bloodRequest.findUnique({
       where: { id },
-      select: { id: true, requesterId: true, status: true },
+      select: {
+        id: true,
+        requesterId: true,
+        status: true,
+        patientName: true,
+        bloodGroup: true,
+        unitsNeeded: true,
+        hospitalName: true,
+        division: true,
+        district: true,
+      },
     });
     if (!existing) throw new ApiError(404, 'Blood request not found');
 
@@ -158,13 +175,42 @@ export const adminUpdateBloodRequestStatus = async (
       select: { id: true },
     });
 
-    // getIO()
-    //   .to('blood-requests:public')
-    //   .to('admins')
-    //   .to('moderators')
-    //   .to(`user:${existing.requesterId}`)
-    //   .to(`blood-request:${id}`)
-    //   .emit('blood-request:updated', { requestId: id });
+    getIO()
+      .to('blood-requests:public')
+      .to('admins')
+      .to('moderators')
+      .to(`user:${existing.requesterId}`)
+      .to(`blood-request:${id}`)
+      .emit('blood-request:updated', { requestId: id });
+
+    if (status === 'approved') {
+      void sendNotification([existing.requesterId], {
+        type: NOTIFICATION_TYPE.request_approved,
+        title: 'Your blood request was approved',
+        body: 'Donors can now see your request',
+        data: { requestId: id },
+      });
+
+      void (async () => {
+        const donorIds = await getDonorIdsByDivision(existing.division, [
+          existing.requesterId,
+        ]);
+        await sendNotification(donorIds, {
+          type: NOTIFICATION_TYPE.new_request,
+          title: `${bloodLabel(existing.bloodGroup)} blood needed in ${existing.district ?? existing.division ?? 'your area'}`,
+          body: `${existing.patientName} needs ${existing.unitsNeeded} unit(s) at ${existing.hospitalName}`,
+          data: { requestId: id },
+        });
+      })().catch(console.error);
+    }
+
+    if (status === 'rejected')
+      void sendNotification([existing.requesterId], {
+        type: NOTIFICATION_TYPE.request_rejected,
+        title: 'Your blood request was rejected',
+        body: null,
+        data: { requestId: id },
+      });
 
     return sendResponse(
       res,
@@ -179,7 +225,6 @@ export const adminUpdateBloodRequestStatus = async (
     next(err);
   }
 };
-
 /*-----------------------------------------*
  * force delete
  *-----------------------------------------*/

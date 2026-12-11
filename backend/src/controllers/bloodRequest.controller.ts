@@ -11,6 +11,14 @@ import {
   updateBloodRequestSchema,
 } from '../validations/bloodRequest.validator.js';
 import { paginationSchema } from '../validations/common.validator.js';
+import {
+  bloodLabel,
+  getDonorIdsByDivision,
+  getStaffIds,
+  sendNotification,
+} from '../services/notification.service.js';
+import { getIO } from '../socket/socket.js';
+import { NOTIFICATION_TYPE } from '../constant/index.js';
 
 const formatDate = (d: Date | null) =>
   d ? d.toISOString().slice(0, 10) : null;
@@ -176,13 +184,23 @@ export const createBloodRequest = async (
         status: true,
       },
     });
+    getIO()
+      .to('admins')
+      .to('moderators')
+      .to(`user:${userId}`)
+      .emit('blood-request:created', { requestId: request.id });
 
-    // getIO()
-    //   .to('blood-requests:public')
-    //   .to('admins')
-    //   .to('moderators')
-    //   .to(`user:${userId}`)
-    //   .emit('blood-request:created');
+    void (async () => {
+      const staffIds = await getStaffIds(userId);
+      const label = bloodLabel(request.bloodGroup);
+
+      await sendNotification(staffIds, {
+        type: NOTIFICATION_TYPE.request_pending,
+        title: 'New blood request pending approval',
+        body: `${request.patientName} · ${label} · ${request.hospitalName}`,
+        data: { requestId: request.id },
+      });
+    })().catch(console.error);
 
     return sendResponse(res, 201, true, 'Blood request created successfully', {
       request: request,

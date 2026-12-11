@@ -50,4 +50,12 @@ export const SOCKET_EVENTS = [
   'notification:new',
 ] as const;
 
+export const NOTIFICATION_TYPE = {
+  new_request: 'new_blood_request',
+  request_pending: 'blood_request_pending',
+  request_approved: 'request_approved',
+  request_rejected: 'request_rejected',
+  new_campaign: 'new_campaign',
+  new_message: 'new_message',
+} as const;
 export type SocketEvent = (typeof SOCKET_EVENTS)[number];

@@ -67,3 +67,8 @@ export function disconnectUser(userId: string): void {
     io.in(userRoom(userId)).disconnectSockets(true);
   }, 500);
 }
+
+export function isUserOnline(userId: string): boolean {
+  const room = getSocketServer().sockets.adapter.rooms.get(userRoom(userId));
+  return (room?.size ?? 0) > 0;
+}
