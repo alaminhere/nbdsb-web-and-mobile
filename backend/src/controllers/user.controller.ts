@@ -1,10 +1,17 @@
-import type { NextFunction, Request, Response } from 'express';
 import { prisma } from '../db/db.js';
 import ApiError from '../helpers/apiError.js';
+import { toPublicId } from '../helpers/publicID.js';
 import sendResponse from '../helpers/sendResponse.js';
-import { comparePassword, hashPassword } from '../helpers/password.js';
-import { COOKIE_NAMES } from '../constant/index.js';
 import { Prisma } from '../generated/prisma/client.js';
+import { omitUndefined } from '../helpers/omitUndefined.js';
+import type { NextFunction, Request, Response } from 'express';
+import { clearCookieOptions } from '../helpers/cookieOptions.js';
+import { deleteUserCascade } from '../helpers/deleteUserCascade.js';
+import { comparePassword, hashPassword } from '../helpers/password.js';
+import { COOKIE_NAMES, ROOMS, SOCKET_EVENTS } from '../constant/index.js';
+import { disconnectUser, emitSessionRevoked } from '../socket/event.emitter.js';
+import { deleteCloudinaryImage } from '../helpers/cloudinary/deleteCloudinaryImage.js';
+
 import {
   deleteMyAccountSchema,
   notificationSettings,
@@ -12,14 +19,12 @@ import {
   updatePasswordSchema,
   updateProfileSchema,
 } from '../validations/user.validator.js';
-import { deleteCloudinaryImage } from '../helpers/cloudinary/deleteCloudinaryImage.js';
-import { toPublicId } from '../helpers/publicID.js';
-import { clearCookieOptions } from '../helpers/cookieOptions.js';
+
 import {
   createDonorProfileSchema,
   updateDonorProfileSchema,
 } from '../validations/donor.validator.js';
-import { omitUndefined } from '../helpers/omitUndefined.js';
+import { getIO } from '../socket/index.js';
 
 /*-----------------------------------------*
  * helpers
@@ -89,11 +94,6 @@ export const updateMyProfile = async (
       select: { avatar: true },
     });
 
-    const oldAvatar = existingUser?.avatar as {
-      url: string;
-      public_id: string;
-    } | null;
-
     const data = {
       ...(name !== undefined && { name }),
       ...(email !== undefined && { email }),
@@ -113,8 +113,14 @@ export const updateMyProfile = async (
       await deleteCloudinaryImage(publicId);
     }
 
-    // getIO().to(`user:${userId}`).emit('profile:updated', { userId });
-    //getIO().to(user:${userId}).to('donors:public').emit('donor:updated');
+    getIO()
+      .to(ROOMS.user(userId))
+      .emit(SOCKET_EVENTS.profile.updated, { userId });
+
+    getIO()
+      .to(ROOMS.donors)
+      .to(ROOMS.user(userId))
+      .emit(SOCKET_EVENTS.donor.updated, { donorId: userId });
 
     return sendResponse(res, 200, true, 'Profile updated successfully');
   } catch (err) {
@@ -135,12 +141,7 @@ export const deleteMyAccount = async (
 
     const user = await prisma.user.findUnique({
       where: { id: userId },
-      select: {
-        id: true,
-        avatar: true,
-        passwordHash: true,
-        donorProfile: { select: { id: true } },
-      },
+      select: { passwordHash: true },
     });
     if (!user) throw new ApiError(404, 'User not found');
 
@@ -151,112 +152,46 @@ export const deleteMyAccount = async (
       if (!ok) throw new ApiError(400, 'Incorrect password');
     }
 
-    // collect everything we need BEFORE deleting
-    const [conversations, campaigns, donations, bloodRequests] =
-      await Promise.all([
-        prisma.conversation.findMany({
-          where: { OR: [{ userOneId: userId }, { userTwoId: userId }] },
-          select: { id: true, userOneId: true, userTwoId: true },
-        }),
-        prisma.campaign.findMany({
-          where: { authorId: userId },
-          select: { id: true, image: true },
-        }),
-        prisma.donation.findMany({
-          where: { donorId: userId },
-          select: { id: true, coverImage: true },
-        }),
-        prisma.bloodRequest.findMany({
-          where: { requesterId: userId },
-          select: { id: true },
-        }),
-      ]);
+    const result = await deleteUserCascade(userId);
+    if (!result) throw new ApiError(404, 'User not found');
 
-    const publicIds = [
-      toPublicId(user.avatar),
-      ...campaigns.map(c => toPublicId(c.image)),
-      ...donations.map(d => toPublicId(d.coverImage)),
-    ].filter((id): id is string => !!id);
+    const io = getIO();
 
-    const conversationIds = conversations.map(c => c.id);
-    const donationIds = donations.map(d => d.id);
-    const requestIds = bloodRequests.map(r => r.id);
+    io.to(ROOMS.user(userId)).emit(SOCKET_EVENTS.profile.deleted, { userId });
 
-    try {
-      await prisma.$transaction([
-        prisma.donationLike.deleteMany({
-          where: {
-            OR: [{ userId }, { donationId: { in: donationIds } }],
-          },
-        }),
+    if (result.donorProfileId)
+      io.to(ROOMS.donors).emit(SOCKET_EVENTS.donor.deleted, {
+        donorId: result.donorProfileId,
+      });
 
-        prisma.donation.deleteMany({ where: { donorId: userId } }),
-        prisma.bloodRequest.deleteMany({ where: { requesterId: userId } }),
-        prisma.message.deleteMany({
-          where: {
-            OR: [
-              { senderId: userId },
-              { conversationId: { in: conversationIds } },
-            ],
-          },
-        }),
-        prisma.conversation.deleteMany({
-          where: { id: { in: conversationIds } },
-        }),
-        prisma.campaign.deleteMany({ where: { authorId: userId } }),
-        prisma.notification.deleteMany({ where: { userId } }),
-        prisma.session.deleteMany({ where: { userId } }),
-        prisma.authCode.deleteMany({ where: { userId } }),
-        prisma.authAccount.deleteMany({ where: { userId } }),
-        prisma.donorProfile.deleteMany({ where: { userId } }),
-        prisma.user.delete({ where: { id: userId } }),
-      ]);
-    } catch (e) {
-      next(e);
-    }
+    for (const c of result.conversations)
+      io.to(ROOMS.user(c.userOneId))
+        .to(ROOMS.user(c.userTwoId))
+        .to(ROOMS.conversation(c.id))
+        .emit(SOCKET_EVENTS.conversation.deleted, { conversationId: c.id });
 
-    // const io = getIO();
-    // io.to(`user:${userId}`).emit('profile:deleted', { userId });
+    for (const requestId of result.bloodRequestIds)
+      io.to(ROOMS.bloodRequests)
+        .to(ROOMS.admins)
+        .to(ROOMS.moderators)
+        .to(ROOMS.bloodRequest(requestId))
+        .emit(SOCKET_EVENTS.bloodRequest.deleted, { requestId });
 
-    // if (user.donorProfile) {
-    //   io.to('donors:public').emit('donor:deleted', {
-    //     donorId: user.donorProfile.id,
-    //   });
-    // }
+    for (const donationId of result.donationIds)
+      io.to(ROOMS.donations)
+        .to(ROOMS.admins)
+        .to(ROOMS.moderators)
+        .to(ROOMS.donation(donationId))
+        .emit(SOCKET_EVENTS.donation.deleted, { donationId });
 
-    // for (const c of conversations) {
-    //   const otherId = c.userOneId === userId ? c.userTwoId : c.userOneId;
-    //   io.to(`user:${otherId}`)
-    //     .to(`conversation:${c.id}`)
-    //     .emit('conversation:deleted');
-    // }
+    for (const campaignId of result.campaignIds)
+      io.to(ROOMS.campaigns)
+        .to(ROOMS.admins)
+        .to(ROOMS.moderators)
+        .to(ROOMS.campaign(campaignId))
+        .emit(SOCKET_EVENTS.campaign.deleted, { campaignId });
 
-    // for (const r of bloodRequests) {
-    //   io.to('blood-requests:public')
-    //     .to('admins')
-    //     .to('moderators')
-    //     .to(`blood-request:${r.id}`)
-    //     .emit('blood-request:deleted');
-    // }
-
-    // for (const d of donations) {
-    //   io.to('donations:public')
-    //     .to('admins')
-    //     .to('moderators')
-    //     .to(`donation:${d.id}`)
-    //     .emit('donation:deleted');
-    // }
-
-    // for (const c of campaigns) {
-    //   io.to('campaigns:public')
-    //     .to('admins')
-    //     .to('moderators')
-    //     .to(`campaign:${c.id}`)
-    //     .emit('campaign:deleted');
-    // }
-
-    // io.in(`user:${userId}`).disconnectSockets(true);
-    await Promise.allSettled(publicIds.map(id => deleteCloudinaryImage(id)));
+    disconnectUser(userId);
 
     res.clearCookie(COOKIE_NAMES.AUTH, clearCookieOptions());
     return sendResponse(res, 200, true, 'Account deleted successfully');
@@ -379,7 +314,7 @@ export const registerPushToken = async (
       prisma.session.update({
         where: { id: sessionId },
         data: { pushToken: token, lastActiveAt: new Date() },
-      }), 
+      }),
     ]);
 
     return sendResponse(res, 200, true, 'Push token registered');
@@ -447,10 +382,7 @@ export const revokeMySession = async (
       where: { id: session.id },
       data: { revokedAt: new Date(), pushToken: null },
     });
-
-    // getIO()
-    //   .to(`session:${session.id}`)
-    //   .emit('session:revoked', { sessionId: session.id });
+    emitSessionRevoked(session.id);
 
     return sendResponse(res, 200, true, 'Session revoked successfully');
   } catch (err) {
@@ -480,11 +412,7 @@ export const revokeOtherSessions = async (
         data: { revokedAt: new Date(), pushToken: null },
       });
 
-      //   for (const s of others) {
-      //     getIO()
-      //       .to(`session:${s.id}`)
-      //       .emit('session:revoked', { sessionId: s.id });
-      //   }
+      for (const s of others) emitSessionRevoked(s.id);
     }
 
     return sendResponse(
@@ -577,11 +505,10 @@ export const createMyDonorProfile = async (
         isAvailable: isAvailable ?? true,
       },
     });
-
-    // getIO()
-    //   .to(`user:${userId}`)
-    //   .to('donors:public')
-    //   .emit('donor:created', { donorId: donor.id });
+    getIO()
+      .to(ROOMS.donors)
+      .to(ROOMS.user(userId))
+      .emit(SOCKET_EVENTS.donor.created, { donorId: donor.id });
 
     return sendResponse(
       res,
@@ -620,10 +547,10 @@ export const updateMyDonorProfile = async (
       select: { id: true },
     });
 
-    // getIO()
-    //   .to(`user:${userId}`)
-    //   .to('donors:public')
-    //   .emit('donor:updated', { donorId: donor.id });
+    getIO()
+      .to(ROOMS.donors)
+      .to(ROOMS.user(userId))
+      .emit(SOCKET_EVENTS.donor.updated, { donorId: donor.id });
 
     return sendResponse(res, 200, true, 'Donor profile updated successfully');
   } catch (err) {

@@ -1,47 +1,23 @@
-import type { NextFunction, Request, Response } from 'express';
 import { prisma } from '../db/db.js';
 import ApiError from '../helpers/apiError.js';
 import sendResponse from '../helpers/sendResponse.js';
+import { NOTIFICATION_TYPE, ROOMS, SOCKET_EVENTS } from '../constant/index.js';
 import { omitUndefined } from '../helpers/omitUndefined.js';
 import type { Prisma } from '../generated/prisma/client.js';
-import {
-  adminRequestSchema,
-  approveBloodRequestSchema,
-  updateBloodRequestSchema,
-} from '../validations/bloodRequest.validator.js';
-import { getIO } from '../socket/socket.js';
+import type { NextFunction, Request, Response } from 'express';
+
 import {
   bloodLabel,
   getDonorIdsByDivision,
   sendNotification,
 } from '../services/notification.service.js';
-import { NOTIFICATION_TYPE } from '../constant/index.js';
-
-/*-----------------------------------------*
- * helpers
- *-----------------------------------------*/
-const formatDate = (d: Date | null) =>
-  d ? d.toISOString().slice(0, 10) : null;
-
-const withDate = <T extends { neededDate: Date | null }>(r: T) => ({
-  ...r,
-  neededDate: formatDate(r.neededDate),
-});
-
-const listSelect = {
-  id: true,
-  patientName: true,
-  bloodGroup: true,
-  unitsNeeded: true,
-  hospitalName: true,
-  division: true,
-  district: true,
-  urgency: true,
-  neededDate: true,
-  status: true,
-  createdAt: true,
-  requester: { select: { id: true, name: true, phone: true } },
-} satisfies Prisma.BloodRequestSelect;
+import {
+  adminRequestSchema,
+  approveBloodRequestSchema,
+  updateBloodRequestSchema,
+} from '../validations/bloodRequest.validator.js';
+import { withDate } from '../helpers/date.js';
+import { getIO } from '../socket/index.js';
 
 const TRANSITIONS: Record<string, readonly string[]> = {
   pending: ['approved', 'rejected', 'cancelled'],
@@ -77,7 +53,20 @@ export const adminGetBloodRequests = async (
         orderBy: { createdAt: 'desc' },
         skip: (page - 1) * limit,
         take: limit,
-        select: listSelect,
+        select: {
+          id: true,
+          patientName: true,
+          bloodGroup: true,
+          unitsNeeded: true,
+          hospitalName: true,
+          division: true,
+          district: true,
+          urgency: true,
+          neededDate: true,
+          status: true,
+          createdAt: true,
+          requester: { select: { id: true, name: true, phone: true } },
+        },
       }),
     ]);
 
@@ -116,13 +105,13 @@ export const adminUpdateBloodRequest = async (
       select: { id: true },
     });
 
-    // getIO()
-    //   .to('blood-requests:public')
-    //   .to('admins')
-    //   .to('moderators')
-    //   .to(`user:${existing.requesterId}`)
-    //   .to(`blood-request:${id}`)
-    //   .emit('blood-request:updated', { requestId: id });
+    getIO()
+      .to(ROOMS.bloodRequests)
+      .to(ROOMS.admins)
+      .to(ROOMS.moderators)
+      .to(ROOMS.user(existing.requesterId))
+      .to(ROOMS.bloodRequest(id))
+      .emit(SOCKET_EVENTS.bloodRequest.updated, { requestId: id });
 
     return sendResponse(res, 200, true, 'Blood request updated successfully', {
       request: { id },
@@ -176,12 +165,12 @@ export const adminUpdateBloodRequestStatus = async (
     });
 
     getIO()
-      .to('blood-requests:public')
-      .to('admins')
-      .to('moderators')
-      .to(`user:${existing.requesterId}`)
-      .to(`blood-request:${id}`)
-      .emit('blood-request:updated', { requestId: id });
+      .to(ROOMS.bloodRequests)
+      .to(ROOMS.admins)
+      .to(ROOMS.moderators)
+      .to(ROOMS.user(existing.requesterId))
+      .to(ROOMS.bloodRequest(id))
+      .emit(SOCKET_EVENTS.bloodRequest.updated, { requestId: id });
 
     if (status === 'approved') {
       void sendNotification([existing.requesterId], {
@@ -244,13 +233,13 @@ export const adminDeleteBloodRequest = async (
 
     await prisma.bloodRequest.delete({ where: { id } });
 
-    // getIO()
-    //   .to('blood-requests:public')
-    //   .to('admins')
-    //   .to('moderators')
-    //   .to(`user:${existing.requesterId}`)
-    //   .to(`blood-request:${id}`)
-    //   .emit('blood-request:deleted', { requestId: id });
+    getIO()
+      .to(ROOMS.bloodRequests)
+      .to(ROOMS.admins)
+      .to(ROOMS.moderators)
+      .to(ROOMS.user(existing.requesterId))
+      .to(ROOMS.bloodRequest(id))
+      .emit(SOCKET_EVENTS.bloodRequest.deleted, { requestId: id });
 
     return sendResponse(res, 200, true, 'Blood request deleted successfully');
   } catch (err) {

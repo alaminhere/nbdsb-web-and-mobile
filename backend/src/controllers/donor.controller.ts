@@ -4,9 +4,7 @@ import ApiError from '../helpers/apiError.js';
 import sendResponse from '../helpers/sendResponse.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { donorsQuerySchema } from '../validations/user.validator.js';
-
-const formatDate = (d: Date | null) =>
-  d ? d.toISOString().slice(0, 10) : null;
+import { formatDate } from '../helpers/date.js';
 
 /*-----------------------------------------*
  * filter donors

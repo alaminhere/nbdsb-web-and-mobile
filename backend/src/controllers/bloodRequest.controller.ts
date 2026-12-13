@@ -1,27 +1,25 @@
-import type { NextFunction, Request, Response } from 'express';
 import { prisma } from '../db/db.js';
 import ApiError from '../helpers/apiError.js';
-import sendResponse from '../helpers/sendResponse.js';
 import { getAuth } from '../helpers/getAuth.js';
+import sendResponse from '../helpers/sendResponse.js';
 import { omitUndefined } from '../helpers/omitUndefined.js';
-import type { Prisma } from '../generated/prisma/client.js'; // adjust path
+import type { Prisma } from '../generated/prisma/client.js';
+import type { NextFunction, Request, Response } from 'express';
+import { paginationSchema } from '../validations/common.validator.js';
+import { NOTIFICATION_TYPE, ROOMS, SOCKET_EVENTS } from '../constant/index.js';
+
 import {
   bloodRequestsQuerySchema,
   createBloodRequestSchema,
   updateBloodRequestSchema,
 } from '../validations/bloodRequest.validator.js';
-import { paginationSchema } from '../validations/common.validator.js';
 import {
   bloodLabel,
-  getDonorIdsByDivision,
   getStaffIds,
   sendNotification,
 } from '../services/notification.service.js';
-import { getIO } from '../socket/socket.js';
-import { NOTIFICATION_TYPE } from '../constant/index.js';
-
-const formatDate = (d: Date | null) =>
-  d ? d.toISOString().slice(0, 10) : null;
+import { formatDate, toUtcDate, withDate } from '../helpers/date.js';
+import { getIO } from '../socket/index.js';
 
 const listSelect = {
   id: true,
@@ -34,11 +32,6 @@ const listSelect = {
   urgency: true,
   neededDate: true,
 } satisfies Prisma.BloodRequestSelect;
-
-const toListItem = <T extends { neededDate: Date | null }>(r: T) => ({
-  ...r,
-  neededDate: formatDate(r.neededDate),
-});
 
 /*-----------------------------------------*
  * public request
@@ -72,7 +65,7 @@ export const getBloodRequests = async (
     ]);
 
     return sendResponse(res, 200, true, 'Blood requests fetched successfully', {
-      requests: requests.map(toListItem),
+      requests: requests.map(withDate),
       totalPage: Math.ceil(totalItems / limit),
       totalItems,
       currentPage: page,
@@ -159,8 +152,6 @@ export const createBloodRequest = async (
     const { userId } = getAuth(res);
     const body = createBloodRequestSchema.parse(req.body);
 
-    console.log(body);
-
     const request = await prisma.bloodRequest.create({
       data: {
         requesterId: userId,
@@ -173,9 +164,7 @@ export const createBloodRequest = async (
         contactPhone: body.contactPhone,
         details: body.details ?? null,
         urgency: body.urgency,
-        neededDate: body.neededDate
-          ? new Date(`${body.neededDate}T00:00:00.000Z`)
-          : null,
+        neededDate: body.neededDate ? toUtcDate(body.neededDate) : null,
       },
       select: {
         ...listSelect,
@@ -184,20 +173,19 @@ export const createBloodRequest = async (
         status: true,
       },
     });
+
     getIO()
-      .to('admins')
-      .to('moderators')
-      .to(`user:${userId}`)
-      .emit('blood-request:created', { requestId: request.id });
+      .to(ROOMS.admins)
+      .to(ROOMS.moderators)
+      .to(ROOMS.user(userId))
+      .emit(SOCKET_EVENTS.bloodRequest.created, { requestId: request.id });
 
     void (async () => {
       const staffIds = await getStaffIds(userId);
-      const label = bloodLabel(request.bloodGroup);
-
       await sendNotification(staffIds, {
         type: NOTIFICATION_TYPE.request_pending,
         title: 'New blood request pending approval',
-        body: `${request.patientName} · ${label} · ${request.hospitalName}`,
+        body: `${request.patientName} · ${bloodLabel(request.bloodGroup)} · ${request.hospitalName}`,
         data: { requestId: request.id },
       });
     })().catch(console.error);
@@ -245,19 +233,20 @@ export const updateMyBloodRequest = async (
       select: { id: true },
     });
 
-    // getIO()
-    //   .to('blood-requests:public')
-    //   .to('admins')
-    //   .to('moderators')
-    //   .to(`user:${userId}`)
-    //   .to(`blood-request:${id}`)
-    //   .emit('blood-request:updated');
+    getIO()
+      .to(ROOMS.bloodRequests)
+      .to(ROOMS.admins)
+      .to(ROOMS.moderators)
+      .to(ROOMS.user(userId))
+      .to(ROOMS.bloodRequest(id))
+      .emit(SOCKET_EVENTS.bloodRequest.updated, { requestId: id });
 
     return sendResponse(res, 200, true, 'Blood request updated successfully');
   } catch (err) {
     next(err);
   }
 };
+
 /*-----------------------------------------*
  * delete my request
  *-----------------------------------------*/
@@ -279,13 +268,13 @@ export const deleteMyBloodRequest = async (
       throw new ApiError(403, 'You can only delete your own blood request');
     await prisma.bloodRequest.delete({ where: { id } });
 
-    // getIO()
-    //   .to('blood-requests:public')
-    //   .to('admins')
-    //   .to('moderators')
-    //   .to(`user:${userId}`)
-    //   .to(`blood-request:${userId}`)
-    //   .emit('blood-request:deleted');
+    getIO()
+      .to(ROOMS.bloodRequests)
+      .to(ROOMS.admins)
+      .to(ROOMS.moderators)
+      .to(ROOMS.user(userId))
+      .to(ROOMS.bloodRequest(id))
+      .emit(SOCKET_EVENTS.bloodRequest.deleted, { requestId: id });
 
     return sendResponse(res, 200, true, 'Blood request deleted successfully');
   } catch (err) {
@@ -323,7 +312,7 @@ export const getMyBloodRequests = async (
       true,
       'Your blood requests fetched successfully',
       {
-        requests: requests.map(toListItem),
+        requests: requests.map(withDate),
         totalPage: Math.ceil(totalItems / limit),
         totalItems,
         currentPage: page,

@@ -1,20 +1,20 @@
-import type { NextFunction, Request, Response } from 'express';
 import { prisma } from '../db/db.js';
 import ApiError from '../helpers/apiError.js';
-import sendResponse from '../helpers/sendResponse.js';
 import { getAuth } from '../helpers/getAuth.js';
-import { omitUndefined } from '../helpers/omitUndefined.js';
+import sendResponse from '../helpers/sendResponse.js';
 import type { Prisma } from '../generated/prisma/client.js';
+import { ROOMS, SOCKET_EVENTS } from '../constant/index.js';
+import { omitUndefined } from '../helpers/omitUndefined.js';
+import type { NextFunction, Request, Response } from 'express';
+import { deleteUserCascade } from '../helpers/deleteUserCascade.js';
+import { disconnectUser, emitSessionRevoked } from '../socket/event.emitter.js';
+
 import {
   adminUsersQuerySchema,
   updateUserStatusSchema,
 } from '../validations/user.validator.js';
-import { deleteUserCascade } from '../helpers/deleteUserCascade.js';
-// import { getIO, emitSessionRevoked, disconnectUser } from '../socket/index.js';
+import { getIO } from '../socket/index.js';
 
-/*-----------------------------------------*
- * helpers
- *-----------------------------------------*/
 const RANK = { user: 0, moderator: 1, admin: 2, superAdmin: 3 } as const;
 
 const userListSelect = {
@@ -195,21 +195,17 @@ export const adminUpdateUser = async (
       return { user, revokedSessions };
     });
 
-    // const io = getIO();
-    // io.to(`user:${id}`).emit('user:updated', { userId: id });
+    const io = getIO();
+    io.to(ROOMS.user(id)).emit(SOCKET_EVENTS.user.updated, { userId: id });
 
-    // for (const s of revokedSessions) emitSessionRevoked(s.id);
+    for (const s of revokedSessions) emitSessionRevoked(s.id);
 
-    // if (target.donorProfile && statusChanged) {
-    //   if (status !== 'active')
-    //     io.to('donors:public').emit('donor:deleted', {
-    //       donorId: target.donorProfile.id,
-    //     });
-    //   else
-    //     io.to('donors:public').emit('donor:created', {
-    //       donorId: target.donorProfile.id,
-    //     });
-    // }
+    if (target.donorProfile && statusChanged) {
+      const donorId = target.donorProfile.id;
+      if (status !== 'active') {
+        io.to(ROOMS.donors).emit(SOCKET_EVENTS.donor.deleted, { donorId });
+      } else io.to(ROOMS.donors).emit(SOCKET_EVENTS.donor.created, { donorId });
+    }
 
     return sendResponse(res, 200, true, 'User updated successfully', { user });
   } catch (err) {
@@ -255,46 +251,47 @@ export const adminDeleteUser = async (
         403,
         'You cannot delete a user with an equal or higher role',
       );
-    // getIO().to(`user:${id}`).emit('user:deleted', { userId: id });
 
     const result = await deleteUserCascade(id);
     if (!result) throw new ApiError(404, 'User not found');
 
-    // const io = getIO();
+    const io = getIO();
 
-    // io.to(`user:${id}`).emit('user:deleted', { userId: id });
+    io.to(ROOMS.user(id)).emit(SOCKET_EVENTS.user.deleted, { userId: id });
 
-    // if (result.donorProfileId)
-    //   io.to('donors:public').emit('donor:deleted', {
-    //     donorId: result.donorProfileId,
-    //   });
+    if (result.donorProfileId)
+      io.to(ROOMS.donors).emit(SOCKET_EVENTS.donor.deleted, {
+        donorId: result.donorProfileId,
+      });
 
-    // for (const c of result.conversations) {
-    //   io.to(`user:${c.userOneId}`)
-    //     .to(`user:${c.userTwoId}`)
-    //     .to(`conversation:${c.id}`)
-    //     .emit('conversation:deleted', { conversationId: c.id });
-    // }
-    // for (const requestId of result.bloodRequestIds)
-    //   io.to('blood-requests:public')
-    //     .to('admins')
-    //     .to('moderators')
-    //     .to(`blood-request:${requestId}`)
-    //     .emit('blood-request:deleted', { requestId });
-    // for (const donationId of result.donationIds)
-    //   io.to('donations:public')
-    //     .to('admins')
-    //     .to('moderators')
-    //     .to(`donation:${donationId}`)
-    //     .emit('donation:deleted', { donationId });
-    // for (const campaignId of result.campaignIds)
-    //   io.to('campaigns:public')
-    //     .to('admins')
-    //     .to('moderators')
-    //     .to(`campaign:${campaignId}`)
-    //     .emit('campaign:deleted', { campaignId });
+    for (const c of result.conversations)
+      io.to(ROOMS.user(c.userOneId))
+        .to(ROOMS.user(c.userTwoId))
+        .to(ROOMS.conversation(c.id))
+        .emit(SOCKET_EVENTS.conversation.deleted, { conversationId: c.id });
 
-    // disconnectUser(id);
+    for (const requestId of result.bloodRequestIds)
+      io.to(ROOMS.bloodRequests)
+        .to(ROOMS.admins)
+        .to(ROOMS.moderators)
+        .to(ROOMS.bloodRequest(requestId))
+        .emit(SOCKET_EVENTS.bloodRequest.deleted, { requestId });
+
+    for (const donationId of result.donationIds)
+      io.to(ROOMS.donations)
+        .to(ROOMS.admins)
+        .to(ROOMS.moderators)
+        .to(ROOMS.donation(donationId))
+        .emit(SOCKET_EVENTS.donation.deleted, { donationId });
+
+    for (const campaignId of result.campaignIds)
+      io.to(ROOMS.campaigns)
+        .to(ROOMS.admins)
+        .to(ROOMS.moderators)
+        .to(ROOMS.campaign(campaignId))
+        .emit(SOCKET_EVENTS.campaign.deleted, { campaignId });
+
+    disconnectUser(id);
 
     return sendResponse(res, 200, true, 'User deleted successfully');
   } catch (err) {

@@ -1,10 +1,12 @@
-import type { NextFunction, Request, Response } from 'express';
 import { prisma } from '../db/db.js';
 import ApiError from '../helpers/apiError.js';
-import sendResponse from '../helpers/sendResponse.js';
 import { getAuth } from '../helpers/getAuth.js';
-import type { Prisma } from '../generated/prisma/client.js'; // adjust path
+import sendResponse from '../helpers/sendResponse.js';
+import type { Prisma } from '../generated/prisma/client.js';
+import { ROOMS, SOCKET_EVENTS } from '../constant/index.js';
+import type { NextFunction, Request, Response } from 'express';
 import { notificationsQuerySchema } from '../validations/notification.validator.js';
+import { getIO } from '../socket/index.js';
 
 /*-----------------------------------------*
  * list my notifications
@@ -106,6 +108,9 @@ export const markNotificationRead = async (
         where: { id },
         data: { isRead: true },
       });
+      getIO()
+        .to(ROOMS.user(userId))
+        .emit(SOCKET_EVENTS.notification.read, { notificationId: id });
     }
 
     return sendResponse(res, 200, true, 'Notification marked as read');
@@ -125,10 +130,14 @@ export const markAllNotificationsRead = async (
   try {
     const { userId } = getAuth(res);
 
-    await prisma.notification.updateMany({
+    const { count } = await prisma.notification.updateMany({
       where: { userId, isRead: false },
       data: { isRead: true },
     });
+    if (count > 0)
+      getIO()
+        .to(ROOMS.user(userId))
+        .emit(SOCKET_EVENTS.notification.read, { notificationId: null });
 
     return sendResponse(res, 200, true, 'All notifications marked as read');
   } catch (err) {
@@ -152,6 +161,11 @@ export const deleteNotification = async (
       where: { id, userId },
     });
     if (count === 0) throw new ApiError(404, 'Notification not found');
+
+    getIO()
+      .to(ROOMS.user(userId))
+      .emit(SOCKET_EVENTS.notification.deleted, { notificationId: id });
+
     return sendResponse(res, 200, true, 'Notification deleted successfully');
   } catch (err) {
     next(err);
@@ -168,7 +182,15 @@ export const deleteAllNotifications = async (
 ) => {
   try {
     const { userId } = getAuth(res);
-    await prisma.notification.deleteMany({ where: { userId } });
+
+    const { count } = await prisma.notification.deleteMany({
+      where: { userId },
+    });
+
+    if (count > 0)
+      getIO()
+        .to(ROOMS.user(userId))
+        .emit(SOCKET_EVENTS.notification.deleted, { notificationId: null });
 
     return sendResponse(
       res,

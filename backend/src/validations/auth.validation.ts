@@ -24,10 +24,6 @@ export const verifyEmailSchema = z.object({
   otp: z.string().length(6, 'OTP must be 6 digits'),
 });
 
-export const resendOtpSchema = z.object({
-  email: z.string().trim().email('Invalid email address'),
-});
-
 export const signinSchema = z.object({
   identifier: z.string().trim().min(1, 'Email or phone is required'),
   password: z.string().min(1, 'Password is required'),
@@ -46,8 +42,3 @@ export const resetPasswordSchema = z
     message: 'Passwords do not match',
     path: ['confirmPassword'],
   });
-
-export type SignupInput = z.infer<typeof signupSchema>;
-export type SigninInput = z.infer<typeof signinSchema>;
-export type VerifyEmailInput = z.infer<typeof verifyEmailSchema>;
-export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;

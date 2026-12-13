@@ -1,13 +1,15 @@
-import type { NextFunction, Request, Response } from 'express';
 import { prisma } from '../db/db.js';
 import ApiError from '../helpers/apiError.js';
-import sendResponse from '../helpers/sendResponse.js';
 import { getAuth } from '../helpers/getAuth.js';
+import sendResponse from '../helpers/sendResponse.js';
 import { Prisma } from '../generated/prisma/client.js';
+import { ROOMS, SOCKET_EVENTS } from '../constant/index.js';
+import type { NextFunction, Request, Response } from 'express';
 import {
   createConversationSchema,
   messagesQuerySchema,
 } from '../validations/conversation.validator.js';
+import { getIO } from '../socket/index.js';
 
 const userBrief = {
   id: true,
@@ -160,10 +162,12 @@ export const createConversation = async (
         conversation: item,
       });
 
-    // getIO()
-    //   .to(`user:${me}`)
-    //   .to(`user:${otherId}`)
-    //   .emit('conversation:created', { conversationId: conversation.id });
+    getIO()
+      .to(ROOMS.user(me))
+      .to(ROOMS.user(otherId))
+      .emit(SOCKET_EVENTS.conversation.created, {
+        conversationId: conversation.id,
+      });
 
     return sendResponse(res, 201, true, 'Conversation created successfully', {
       conversation: item,
@@ -233,17 +237,17 @@ export const deleteConversation = async (
     const { userId: me } = getAuth(res);
     const id = String(req.params.id);
 
-    await getMemberConversation(id, me);
+    const conversation = await getMemberConversation(id, me);
     await prisma.$transaction([
       prisma.message.deleteMany({ where: { conversationId: id } }),
       prisma.conversation.delete({ where: { id } }),
     ]);
 
-    // getIO()
-    //   .to(`user:${conversation.userOneId}`)
-    //   .to(`user:${conversation.userTwoId}`)
-    //   .to(`conversation:${id}`)
-    //   .emit('conversation:deleted', { conversationId: id });
+    getIO()
+      .to(ROOMS.user(conversation.userOneId))
+      .to(ROOMS.user(conversation.userTwoId))
+      .to(ROOMS.conversation(id))
+      .emit(SOCKET_EVENTS.conversation.deleted, { conversationId: id });
 
     return sendResponse(res, 200, true, 'Conversation deleted successfully');
   } catch (err) {

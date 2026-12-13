@@ -13,6 +13,7 @@ import campaignRouter from './campaign.routes.js';
 import notificationRouter from './notification.routes.js';
 import adminRouter from './ admin.routes.js';
 import conversationRouter from './conversation.routes.js';
+import internalRoutes from './internal.routes.js';
 
 const rootRoutes = express.Router();
 rootRoutes.use(generalLimiter);
@@ -26,12 +27,10 @@ rootRoutes.use('/campaigns', campaignRouter);
 rootRoutes.use('/notifications', notificationRouter);
 rootRoutes.use('/admin', adminRouter);
 rootRoutes.use('/conversations', conversationRouter);
-
+rootRoutes.use('/internal', internalRoutes);
 rootRoutes.get(
   '/',
   async (_req: Request, res: Response, _next: NextFunction) => {
-    console.log('ok');
-
     res.status(200).json({
       success: true,
       message: 'ok boss',

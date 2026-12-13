@@ -1,19 +1,20 @@
-import type { NextFunction, Request, Response } from 'express';
 import { prisma } from '../db/db.js';
 import ApiError from '../helpers/apiError.js';
-import sendResponse from '../helpers/sendResponse.js';
 import { getAuth } from '../helpers/getAuth.js';
-import { omitUndefined } from '../helpers/omitUndefined.js';
+import { createSlug } from '../helpers/slugify.js';
+import { toPublicId } from '../helpers/publicID.js';
+import sendResponse from '../helpers/sendResponse.js';
 import { Prisma } from '../generated/prisma/client.js';
+import { omitUndefined } from '../helpers/omitUndefined.js';
+import type { NextFunction, Request, Response } from 'express';
+import { sendNotificationToAllUsers } from '../services/notification.service.js';
+import { deleteCloudinaryImage } from '../helpers/cloudinary/deleteCloudinaryImage.js';
 import {
   createCampaignSchema,
   updateCampaignSchema,
 } from '../validations/campaign.validator.js';
-import { createSlug } from '../helpers/slugify.js';
-import { toPublicId } from '../helpers/publicID.js';
-import { deleteCloudinaryImage } from '../helpers/cloudinary/deleteCloudinaryImage.js';
-import { getIO } from '../socket/socket.js';
-import { sendNotificationToAllUsers } from '../services/notification.service.js';
+import { ROOMS, SOCKET_EVENTS } from '../constant/index.js';
+import { getIO } from '../socket/index.js';
 
 /*-----------------------------------------*
  * create campaign
@@ -51,10 +52,10 @@ export const adminCreateCampaign = async (
     });
 
     getIO()
-      .to('campaigns:public')
-      .to('admins')
-      .to('moderators')
-      .emit('campaign:created', { campaignId: campaign.id });
+      .to(ROOMS.campaigns)
+      .to(ROOMS.admins)
+      .to(ROOMS.moderators)
+      .emit(SOCKET_EVENTS.campaign.created, { campaignId: campaign.id });
 
     void sendNotificationToAllUsers(userId, {
       type: 'new_campaign',
@@ -104,12 +105,12 @@ export const adminUpdateCampaign = async (
       }
     }
 
-    // getIO()
-    //   .to('campaigns:public')
-    //   .to('admins')
-    //   .to('moderators')
-    //   .to(`campaign:${id}`)
-    //   .emit('campaign:updated', { campaignId: id });
+    getIO()
+      .to(ROOMS.campaigns)
+      .to(ROOMS.admins)
+      .to(ROOMS.moderators)
+      .to(ROOMS.campaign(id))
+      .emit(SOCKET_EVENTS.campaign.updated, { campaignId: id });
 
     return sendResponse(res, 200, true, 'Campaign updated successfully', {
       campaign,
@@ -141,12 +142,12 @@ export const adminDeleteCampaign = async (
     const publicId = toPublicId(existing.image);
     if (publicId) await deleteCloudinaryImage(publicId);
 
-    // getIO()
-    //   .to('campaigns:public')
-    //   .to('admins')
-    //   .to('moderators')
-    //   .to(`campaign:${id}`)
-    //   .emit('campaign:deleted', { campaignId: id });
+    getIO()
+      .to(ROOMS.campaigns)
+      .to(ROOMS.admins)
+      .to(ROOMS.moderators)
+      .to(ROOMS.campaign(id))
+      .emit(SOCKET_EVENTS.campaign.deleted, { campaignId: id });
 
     return sendResponse(res, 200, true, 'Campaign deleted successfully');
   } catch (err) {

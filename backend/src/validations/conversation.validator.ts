@@ -9,6 +9,3 @@ export const messagesQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(100).optional().default(30),
   cursor: z.string().optional(),
 });
-
-export type CreateConversationInput = z.infer<typeof createConversationSchema>;
-export type MessagesQueryInput = z.infer<typeof messagesQuerySchema>;

@@ -1,20 +1,21 @@
-import type { NextFunction, Request, Response } from 'express';
 import { prisma } from '../db/db.js';
 import ApiError from '../helpers/apiError.js';
-import sendResponse from '../helpers/sendResponse.js';
 import { getAuth } from '../helpers/getAuth.js';
-import { omitUndefined } from '../helpers/omitUndefined.js';
+import { formatDate } from '../helpers/date.js';
+import { toPublicId } from '../helpers/publicID.js';
+import sendResponse from '../helpers/sendResponse.js';
 import { Prisma } from '../generated/prisma/client.js';
+import { ROOMS, SOCKET_EVENTS } from '../constant/index.js';
+import { omitUndefined } from '../helpers/omitUndefined.js';
+import type { NextFunction, Request, Response } from 'express';
+import { paginationSchema } from '../validations/common.validator.js';
+import { deleteCloudinaryImage } from '../helpers/cloudinary/deleteCloudinaryImage.js';
+import { syncDonorProfileFromDonation } from '../helpers/syncDonorProfileFromDonations.js';
 import {
   createDonationSchema,
   updateDonationSchema,
 } from '../validations/donation.validator.js';
-import { paginationSchema } from '../validations/common.validator.js';
-import { toPublicId } from '../helpers/publicID.js';
-import { deleteCloudinaryImage } from '../helpers/cloudinary/deleteCloudinaryImage.js';
-
-const formatDate = (d: Date | null) =>
-  d ? d.toISOString().slice(0, 10) : null;
+import { getIO } from '../socket/index.js';
 
 const donationSelect = {
   id: true,
@@ -142,12 +143,21 @@ export const createDonation = async (
     const { userId } = getAuth(res);
     const body = createDonationSchema.parse(req.body);
 
+    let donationCount = body.donationCount;
+    if (donationCount == null) {
+      const profile = await prisma.donorProfile.findUnique({
+        where: { userId },
+        select: { donationCount: true },
+      });
+      donationCount = (profile?.donationCount ?? 0) + 1;
+    }
+
     const donation = await prisma.donation.create({
       data: {
         donorId: userId,
         donationDate: new Date(`${body.donationDate}T00:00:00.000Z`),
         units: body.units,
-        donationCount: body.donationCount ?? 1,
+        donationCount: donationCount,
         coverImage: body.coverImage ?? Prisma.DbNull,
         place: body.place ?? null,
         note: body.note ?? null,
@@ -155,12 +165,23 @@ export const createDonation = async (
       select: donationSelect,
     });
 
-    // getIO()
-    //   .to('donations:public')
-    //   .to('admins')
-    //   .to('moderators')
-    //   .to(`user:${userId}`)
-    //   .emit('donation:created', { donationId: donation.id });
+    getIO()
+      .to(ROOMS.donations)
+      .to(ROOMS.admins)
+      .to(ROOMS.moderators)
+      .to(ROOMS.user(userId))
+      .emit(SOCKET_EVENTS.donation.created, { donationId: donation.id });
+
+    void syncDonorProfileFromDonation(userId, {
+      donationDate: donation.donationDate,
+      donationCount: donation.donationCount,
+    }).then(donorId => {
+      if (donorId)
+        getIO()
+          .to(ROOMS.donors)
+          .to(ROOMS.user(userId))
+          .emit(SOCKET_EVENTS.donor.updated, { donorId });
+    });
 
     return sendResponse(res, 201, true, 'Donation created successfully', {
       donation: toDonationItem(donation),
@@ -187,17 +208,22 @@ export const updateMyDonation = async (
       where: { id },
       select: { id: true, donorId: true, coverImage: true },
     });
+
     if (!existing) throw new ApiError(404, 'Donation not found');
     if (existing.donorId !== userId)
       throw new ApiError(403, 'You can only update your own donation');
 
-    await prisma.donation.update({
+    const updated = await prisma.donation.update({
       where: { id },
       data: omitUndefined({
         ...fields,
         coverImage: coverImage === null ? Prisma.DbNull : coverImage,
       }),
-      select: { id: true },
+      select: {
+        id: true,
+        donationDate: true,
+        donationCount: true,
+      },
     });
 
     if (coverImage !== undefined) {
@@ -207,13 +233,24 @@ export const updateMyDonation = async (
       }
     }
 
-    // getIO()
-    //   .to('donations:public')
-    //   .to('admins')
-    //   .to('moderators')
-    //   .to(`user:${userId}`)
-    //   .to(`donation:${id}`)
-    //   .emit('donation:updated', { donationId: id });
+    getIO()
+      .to(ROOMS.donations)
+      .to(ROOMS.admins)
+      .to(ROOMS.moderators)
+      .to(ROOMS.user(userId))
+      .to(ROOMS.donation(id))
+      .emit(SOCKET_EVENTS.donation.updated, { donationId: id });
+
+    void syncDonorProfileFromDonation(userId, {
+      donationDate: updated.donationDate,
+      donationCount: updated.donationCount,
+    }).then(donorId => {
+      if (donorId)
+        getIO()
+          .to(ROOMS.donors)
+          .to(ROOMS.user(userId))
+          .emit(SOCKET_EVENTS.donor.updated, { donorId });
+    });
 
     return sendResponse(res, 200, true, 'Donation updated successfully', {
       donation: { id },
@@ -236,14 +273,19 @@ export const deleteMyDonation = async (
     const id = String(req.params.id);
 
     const existing = await prisma.donation.findUnique({
-      where: { id },
-      select: { id: true, donorId: true, coverImage: true },
+      where: {
+        id,
+      },
+      select: {
+        id: true,
+        donorId: true,
+        coverImage: true,
+      },
     });
     if (!existing) throw new ApiError(404, 'Donation not found');
     if (existing.donorId !== userId)
       throw new ApiError(403, 'You can only delete your own donation');
 
-    // likes first, then the donation
     await prisma.$transaction([
       prisma.donationLike.deleteMany({ where: { donationId: id } }),
       prisma.donation.delete({ where: { id } }),
@@ -252,13 +294,13 @@ export const deleteMyDonation = async (
     const publicId = toPublicId(existing.coverImage);
     if (publicId) await deleteCloudinaryImage(publicId);
 
-    // getIO()
-    //   .to('donations:public')
-    //   .to('admins')
-    //   .to('moderators')
-    //   .to(`user:${existing.donorId}`)
-    //   .to(`donation:${id}`)
-    //   .emit('donation:deleted', { donationId: id });
+    getIO()
+      .to(ROOMS.donations)
+      .to(ROOMS.admins)
+      .to(ROOMS.moderators)
+      .to(ROOMS.user(userId))
+      .to(ROOMS.donation(id))
+      .emit(SOCKET_EVENTS.donation.deleted, { donationId: id });
 
     return sendResponse(res, 200, true, 'Donation deleted successfully');
   } catch (err) {

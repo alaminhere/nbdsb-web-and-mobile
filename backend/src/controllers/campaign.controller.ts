@@ -1,8 +1,8 @@
-import type { NextFunction, Request, Response } from 'express';
 import { prisma } from '../db/db.js';
 import ApiError from '../helpers/apiError.js';
 import sendResponse from '../helpers/sendResponse.js';
 import type { Prisma } from '../generated/prisma/client.js';
+import type { NextFunction, Request, Response } from 'express';
 import { campaignsQuerySchema } from '../validations/campaign.validator.js';
 
 const campaignSelect = {
@@ -18,8 +18,8 @@ const campaignSelect = {
 
 /*-----------------------------------------*
  * list campaigns
- * isFeatured = true  -> upcoming
- * isFeatured = false -> completed
+ * isFeatured = true  > upcoming
+ * isFeatured = false > completed
  *-----------------------------------------*/
 export const getCampaigns = async (
   req: Request,

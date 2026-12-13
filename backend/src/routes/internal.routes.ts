@@ -3,7 +3,7 @@ import type { Request, Response, NextFunction } from 'express';
 import { cronAuth } from '../middlewares/cronAuth.js';
 import { cleanupSessions } from '../services/sessionCleanup.service.js';
 
-const router = Router();
+const internalRoutes = Router();
 
 const handler = async (req: Request, res: Response, next: NextFunction) => {
   try {
@@ -15,9 +15,9 @@ const handler = async (req: Request, res: Response, next: NextFunction) => {
   }
 };
 
-router
+internalRoutes
   .route('/cleanup-sessions')
   .get(cronAuth, handler)
   .post(cronAuth, handler);
 
-export default router;
+export default internalRoutes;

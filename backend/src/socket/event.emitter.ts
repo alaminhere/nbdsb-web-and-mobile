@@ -1,8 +1,8 @@
+import { ROOMS } from '../constant/index.js';
 import type {
   AppSocketServer,
   ServerToClientEvents,
 } from '../types/socket.types.js';
-import { sessionRoom, userRoom } from './room.manager.js';
 
 let socketServer: AppSocketServer | null = null;
 export function setSocketServer(io: AppSocketServer): void {
@@ -41,7 +41,7 @@ export function emitToUser<E extends EventName>(
   event: E,
   payload: EventPayload<E>,
 ): void {
-  emitToRooms([userRoom(userId)], event, payload);
+  emitToRooms([ROOMS.user(userId)], event, payload);
 }
 
 /* Tells the client its session is gone, then closes that session's sockets.
@@ -50,9 +50,9 @@ export function emitToUser<E extends EventName>(
 
 export function emitSessionRevoked(sessionId: string): void {
   const io = getSocketServer();
-  io.to(sessionRoom(sessionId)).emit('session:revoked', { sessionId });
+  io.to(ROOMS.session(sessionId)).emit('session:revoked', { sessionId });
   setTimeout(() => {
-    io.in(sessionRoom(sessionId)).disconnectSockets(true);
+    io.in(ROOMS.session(sessionId)).disconnectSockets(true);
   }, 500);
 }
 
@@ -64,11 +64,11 @@ export function emitSessionRevoked(sessionId: string): void {
 export function disconnectUser(userId: string): void {
   const io = getSocketServer();
   setTimeout(() => {
-    io.in(userRoom(userId)).disconnectSockets(true);
+    io.in(ROOMS.user(userId)).disconnectSockets(true);
   }, 500);
 }
 
 export function isUserOnline(userId: string): boolean {
-  const room = getSocketServer().sockets.adapter.rooms.get(userRoom(userId));
+  const room = getSocketServer().sockets.adapter.rooms.get(ROOMS.user(userId));
   return (room?.size ?? 0) > 0;
 }

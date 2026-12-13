@@ -1,11 +1,15 @@
-import type { NextFunction, Request, Response } from 'express';
 import jwt from 'jsonwebtoken';
 import { prisma } from '../db/db.js';
+import config from '../config/config.js';
 import ApiError from '../helpers/apiError.js';
 import clientContext from '../helpers/clientContext.js';
-import { hashPassword, comparePassword } from '../helpers/password.js';
-import config from '../config/config.js';
+import type { NextFunction, Request, Response } from 'express';
+import verifyGoogleToken from '../helpers/verifyGoogleToken.js';
 import { COOKIE_NAMES, VERIFICATION } from '../constant/index.js';
+import { hashPassword, comparePassword } from '../helpers/password.js';
+import { sendVerificationEmail } from '../helpers/email/sendVerifiedEmail.js';
+import { googleSigninSchema } from '../validations/googleSigninSchema.validation.js';
+
 import {
   buildCookieOptions,
   clearCookieOptions,
@@ -18,9 +22,7 @@ import {
   resetPasswordSchema,
   verifyEmailSchema,
 } from '../validations/auth.validation.js';
-import { sendVerificationEmail } from '../helpers/email/sendVerifiedEmail.js';
-import { googleSigninSchema } from '../validations/googleSigninSchema.validation.js';
-import verifyGoogleToken from '../helpers/verifyGoogleToken.js';
+import { emitSessionRevoked } from '../socket/event.emitter.js';
 
 const OTP_TTL_SECONDS = VERIFICATION.CODE_EXPIRES_SECONDS;
 const OTP_TTL_MS = OTP_TTL_SECONDS * 1000;
@@ -304,7 +306,7 @@ export const me = async (req: Request, res: Response, next: NextFunction) => {
  * revokes session and clears auth cookie
  *-----------------------------------------*/
 export const signout = async (
-  req: Request,
+  _req: Request,
   res: Response,
   next: NextFunction,
 ) => {
@@ -317,6 +319,9 @@ export const signout = async (
       });
     }
     res.clearCookie(COOKIE_NAMES.AUTH, clearCookieOptions());
+
+    if (sessionId) emitSessionRevoked(sessionId);
+
     return sendResponse(res, 200, true, 'Signed out successfully');
   } catch (err) {
     next(err);
@@ -452,7 +457,7 @@ export const resetPassword = async (
 ) => {
   try {
     const headerToken = req.headers.authorization?.replace(/^Bearer\s+/i, '');
-    const { password, confirmPassword } = resetPasswordSchema.parse(req.body);
+    const { password } = resetPasswordSchema.parse(req.body);
     const { clientType } = clientContext(req, res);
 
     const resetToken =
@@ -467,10 +472,17 @@ export const resetPassword = async (
     if (decoded.kind !== 'reset')
       throw new ApiError(401, 'Invalid reset token');
 
+    const passwordHash = await hashPassword(password);
+
+    const sessions = await prisma.session.findMany({
+      where: { userId: decoded.userId, revokedAt: null },
+      select: { id: true },
+    });
+
     await prisma.$transaction(async tx => {
       await tx.user.update({
         where: { id: decoded.userId },
-        data: { passwordHash: await hashPassword(password) },
+        data: { passwordHash },
       });
       await tx.session.updateMany({
         where: { userId: decoded.userId, revokedAt: null },
@@ -478,7 +490,10 @@ export const resetPassword = async (
       });
     });
 
+    for (const s of sessions) emitSessionRevoked(s.id);
+
     res.clearCookie(COOKIE_NAMES.FORGOT, clearCookieOptions());
+
     return sendResponse(res, 200, true, 'Password reset successfully');
   } catch (err) {
     next(err);

@@ -66,6 +66,8 @@ export interface ServerToClientEvents
   'profile:deleted': (payload: { userId: string }) => void;
   'user:updated': (payload: { userId: string }) => void;
   'user:deleted': (payload: { userId: string }) => void;
+  'notification:read': (payload: { notificationId: string | null }) => void;
+  'notification:deleted': (payload: { notificationId: string | null }) => void;
 }
 
 export type AppSocket = Socket<

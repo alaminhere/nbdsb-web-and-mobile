@@ -1,9 +1,10 @@
-import type { AppSocket } from '../../types/socket.types.js';
 import { prisma } from '../../db/db.js';
-import { conversationIdSchema } from '../socket.schemas.js';
-import { getConversationPeer, userRoom } from '../room.manager.js';
-import { emitToRooms } from '../event.emitter.js';
+import { ROOMS } from '../../constant/index.js';
 import { createLimiter } from './rateLimiter.js';
+import { emitToRooms } from '../event.emitter.js';
+import { conversationIdSchema } from '../socket.schemas.js';
+import { getConversationPeer } from '../room.manager.js';
+import type { AppSocket } from '../../types/socket.types.js';
 
 export function registerConversationHandlers(socket: AppSocket): void {
   /*-----------------------------------------*
@@ -46,11 +47,15 @@ export function registerConversationHandlers(socket: AppSocket): void {
 
       // the other user sees "read", and my other devices clear their badge.
       // (both user rooms already cover anyone sitting in the conversation room)
-      emitToRooms([userRoom(peerId), userRoom(userId)], 'conversation:read', {
-        conversationId,
-        userId,
-        readAt: readAt.toISOString(),
-      });
+      emitToRooms(
+        [ROOMS.user(peerId), ROOMS.user(userId)],
+        'conversation:read',
+        {
+          conversationId,
+          userId,
+          readAt: readAt.toISOString(),
+        },
+      );
 
       ack?.({ ok: true });
     } catch {
@@ -77,7 +82,7 @@ export function registerConversationHandlers(socket: AppSocket): void {
     const peer = await getConversationPeer(userId, conversationId); // 1 query
     if (!peer) return;
 
-    emitToRooms([userRoom(peer.peerId)], event, { conversationId, userId });
+    emitToRooms([ROOMS.user(peer.peerId)], event, { conversationId, userId });
   };
 
   socket.on('typing:start', raw => {

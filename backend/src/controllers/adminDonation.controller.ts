@@ -1,19 +1,16 @@
-import type { NextFunction, Request, Response } from 'express';
 import { prisma } from '../db/db.js';
 import ApiError from '../helpers/apiError.js';
-import sendResponse from '../helpers/sendResponse.js';
-import { omitUndefined } from '../helpers/omitUndefined.js';
-import { Prisma } from '../generated/prisma/client.js';
-import { updateDonationSchema } from '../validations/donation.validator.js';
-import { paginationSchema } from '../validations/common.validator.js';
+import { formatDate } from '../helpers/date.js';
 import { toPublicId } from '../helpers/publicID.js';
+import sendResponse from '../helpers/sendResponse.js';
+import { Prisma } from '../generated/prisma/client.js';
+import { ROOMS, SOCKET_EVENTS } from '../constant/index.js';
+import { omitUndefined } from '../helpers/omitUndefined.js';
+import type { NextFunction, Request, Response } from 'express';
+import { paginationSchema } from '../validations/common.validator.js';
+import { updateDonationSchema } from '../validations/donation.validator.js';
 import { deleteCloudinaryImage } from '../helpers/cloudinary/deleteCloudinaryImage.js';
-
-/*-----------------------------------------*
- * helpers
- *-----------------------------------------*/
-const formatDate = (d: Date | null) =>
-  d ? d.toISOString().slice(0, 10) : null;
+import { getIO } from '../socket/index.js';
 
 const toDonationItem = <T extends { donationDate: Date }>(d: T) => ({
   ...d,
@@ -104,13 +101,13 @@ export const adminUpdateDonation = async (
       }
     }
 
-    // getIO()
-    //   .to('donations:public')
-    //   .to('admins')
-    //   .to('moderators')
-    //   .to(`user:${existing.donorId}`)
-    //   .to(`donation:${id}`)
-    //   .emit('donation:updated', { donationId: id });
+    getIO()
+      .to(ROOMS.donations)
+      .to(ROOMS.admins)
+      .to(ROOMS.moderators)
+      .to(ROOMS.user(existing.donorId))
+      .to(ROOMS.donation(id))
+      .emit(SOCKET_EVENTS.donation.updated, { donationId: id });
 
     return sendResponse(res, 200, true, 'Donation updated successfully', {
       donation: { id },
@@ -145,13 +142,13 @@ export const adminDeleteDonation = async (
     const publicId = toPublicId(existing.coverImage);
     if (publicId) await deleteCloudinaryImage(publicId);
 
-    // getIO()
-    //   .to('donations:public')
-    //   .to('admins')
-    //   .to('moderators')
-    //   .to(`user:${existing.donorId}`)
-    //   .to(`donation:${id}`)
-    //   .emit('donation:deleted', { donationId: id });
+    getIO()
+      .to(ROOMS.donations)
+      .to(ROOMS.admins)
+      .to(ROOMS.moderators)
+      .to(ROOMS.user(existing.donorId))
+      .to(ROOMS.donation(id))
+      .emit(SOCKET_EVENTS.donation.deleted, { donationId: id });
 
     return sendResponse(res, 200, true, 'Donation deleted successfully');
   } catch (err) {

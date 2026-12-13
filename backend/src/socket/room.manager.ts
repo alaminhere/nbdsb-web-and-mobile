@@ -2,23 +2,25 @@ import type { AppSocket } from '../types/socket.types.js';
 import type { RoomChannel } from './socket.schemas.js';
 import { prisma } from '../db/db.js';
 import ApiError from '../helpers/apiError.js';
-
-export const userRoom = (userId: string) => `user:${userId}`;
-export const sessionRoom = (sessionId: string) => `session:${sessionId}`;
-export const conversationRoom = (id: string) => `conversation:${id}`;
-export const bloodRequestRoom = (id: string) => `blood-request:${id}`;
-export const donationRoom = (id: string) => `donation:${id}`;
-export const campaignRoom = (id: string) => `campaign:${id}`;
+import { ROOMS } from '../constant/index.js';
 
 const PUBLIC_ROOMS = {
-  donors: 'donors:public',
-  'blood-requests': 'blood-requests:public',
-  donations: 'donations:public',
-  campaigns: 'campaigns:public',
+  donors: ROOMS.donors,
+  'blood-requests': ROOMS.bloodRequests,
+  donations: ROOMS.donations,
+  campaigns: ROOMS.campaigns,
+} as const;
+
+const DETAIL_ROOMS = {
+  conversation: ROOMS.conversation,
+  'blood-request': ROOMS.bloodRequest,
+  donation: ROOMS.donation,
+  campaign: ROOMS.campaign,
 } as const;
 
 const isPublicChannel = (c: RoomChannel): c is keyof typeof PUBLIC_ROOMS =>
   c in PUBLIC_ROOMS;
+
 const isStaff = (role: string) =>
   role === 'moderator' || role === 'admin' || role === 'superAdmin';
 
@@ -39,9 +41,9 @@ export async function getConversationPeer(
 
 export async function joinDefaultRooms(socket: AppSocket): Promise<void> {
   const { userId, sessionId, role } = socket.data;
-  const rooms = [userRoom(userId), sessionRoom(sessionId)];
-  if (role === 'admin' || role === 'superAdmin') rooms.push('admins');
-  if (isStaff(role)) rooms.push('moderators');
+  const rooms = [ROOMS.user(userId), ROOMS.session(sessionId)];
+  if (role === 'admin' || role === 'superAdmin') rooms.push(ROOMS.admins);
+  if (isStaff(role)) rooms.push(ROOMS.moderators);
   await socket.join(rooms);
 }
 
@@ -56,7 +58,7 @@ async function detailRoom(
     case 'conversation': {
       if (!(await getConversationPeer(userId, resourceId)))
         throw new ApiError(403, 'forbidden');
-      return conversationRoom(resourceId);
+      return ROOMS.conversation(resourceId);
     }
     case 'blood-request': {
       const r = await prisma.bloodRequest.findUnique({
@@ -71,7 +73,7 @@ async function detailRoom(
         r.status === 'approved' ||
         r.status === 'completed';
       if (!visible) throw new ApiError(403, 'forbidden');
-      return bloodRequestRoom(resourceId);
+      return ROOMS.bloodRequest(resourceId);
     }
     case 'donation': {
       const d = await prisma.donation.findUnique({
@@ -79,7 +81,7 @@ async function detailRoom(
         select: { id: true },
       });
       if (!d) throw new ApiError(404, 'not_found');
-      return donationRoom(resourceId);
+      return ROOMS.donation(resourceId);
     }
     case 'campaign': {
       const c = await prisma.campaign.findUnique({
@@ -87,7 +89,7 @@ async function detailRoom(
         select: { id: true },
       });
       if (!c) throw new ApiError(404, 'not_found');
-      return campaignRoom(resourceId);
+      return ROOMS.campaign(resourceId);
     }
     default:
       throw new ApiError(400, 'unsupported_channel');
@@ -123,14 +125,7 @@ export async function unsubscribeRoom(
   }
   if (!resourceId) throw new ApiError(400, 'resource_id_required');
 
-  const room = {
-    conversation: conversationRoom,
-    'blood-request': bloodRequestRoom,
-    donation: donationRoom,
-    campaign: campaignRoom,
-  }[channel as 'conversation' | 'blood-request' | 'donation' | 'campaign'](
-    resourceId,
-  );
+  const room = DETAIL_ROOMS[channel](resourceId);
   await socket.leave(room);
   return room;
 }

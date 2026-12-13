@@ -46,10 +46,6 @@ export const adminUsersQuerySchema = paginationSchema.extend({
   status: userStatusSchema.optional(),
 });
 
-export const userIdParamSchema = z.object({
-  id: cuidSchema,
-});
-
 export const updateUserStatusSchema = z.object({
   status: userStatusSchema,
   role: userRoleSchema,
@@ -69,5 +65,3 @@ export const donorsQuerySchema = paginationSchema.extend({
   division: z.string().optional(),
   district: z.string().optional(),
 });
-
-export type PushTokenInput = z.infer<typeof pushTokenSchema>;

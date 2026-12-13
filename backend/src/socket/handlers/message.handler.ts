@@ -1,20 +1,27 @@
 import type { AppSocket } from '../../types/socket.types.js';
 import { prisma } from '../../db/db.js';
 import { messageSendSchema } from '../socket.schemas.js';
-import { conversationRoom, userRoom } from '../room.manager.js';
 import { emitToRooms, isUserOnline } from '../event.emitter.js';
 import { messageSelect, toMessageDto } from './messageDto.js';
 import { createLimiter } from './rateLimiter.js';
 import { sendNotification } from '../../services/notification.service.js';
+import { ROOMS } from '../../constant/index.js';
 
-// Conversation.lastMessage is VARCHAR 191  in MySQL, so only a preview is stored.
-// Array.from counts whole characters emoji safe, never cuts a pair in half
+// Conversation.lastMessage is VARCHAR(191) in MySQL, so only a short preview is stored.
+// Array.from counts whole characters (emoji safe), so it never cuts one in half.
 
 const LAST_MESSAGE_PREVIEW = 100;
 const preview = (text: string) =>
   Array.from(text).slice(0, LAST_MESSAGE_PREVIEW).join('');
+
 const isUniqueViolation = (e: unknown) =>
   typeof e === 'object' && e !== null && 'code' in e && e.code === 'P2002';
+
+const findByClientId = (senderId: string, clientId: string) =>
+  prisma.message.findUnique({
+    where: { senderId_clientId: { senderId, clientId } },
+    select: messageSelect,
+  });
 
 export function registerMessageHandlers(socket: AppSocket): void {
   const allow = createLimiter(30, 10_000);
@@ -47,12 +54,8 @@ export function registerMessageHandlers(socket: AppSocket): void {
           error: 'conversation_not_found_or_forbidden',
         });
 
-      const duplicate = await prisma.message.findUnique({
-        where: {
-          senderId_clientId: { senderId, clientId },
-        },
-        select: messageSelect,
-      });
+      // a retry of a message that was already saved: answer with the saved one
+      const duplicate = await findByClientId(senderId, clientId);
       if (duplicate)
         return ack?.({ ok: true, message: toMessageDto(duplicate) });
 
@@ -73,12 +76,9 @@ export function registerMessageHandlers(socket: AppSocket): void {
           return created;
         });
       } catch (e) {
-        // the same clientId arrived twice at the same moment  > use the one that won
+        // the same clientId arrived twice at the same moment: use the one that won
         if (!isUniqueViolation(e)) throw e;
-        const winner = await prisma.message.findUnique({
-          where: { senderId_clientId: { senderId, clientId } },
-          select: messageSelect,
-        });
+        const winner = await findByClientId(senderId, clientId);
         if (!winner) throw e;
         return ack?.({ ok: true, message: toMessageDto(winner) });
       }
@@ -86,9 +86,9 @@ export function registerMessageHandlers(socket: AppSocket): void {
       const message = toMessageDto(saved);
       emitToRooms(
         [
-          userRoom(conversation.userOneId),
-          userRoom(conversation.userTwoId),
-          conversationRoom(conversationId),
+          ROOMS.user(conversation.userOneId),
+          ROOMS.user(conversation.userTwoId),
+          ROOMS.conversation(conversationId),
         ],
         'message:new',
         { conversationId, message },
@@ -108,7 +108,8 @@ export function registerMessageHandlers(socket: AppSocket): void {
         });
 
       ack?.({ ok: true, message });
-    } catch {
+    } catch (e) {
+      console.error('[message:send]', e);
       ack?.({ ok: false, error: 'message_send_failed' });
     }
   });

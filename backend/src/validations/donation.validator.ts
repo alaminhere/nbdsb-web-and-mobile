@@ -1,14 +1,5 @@
 import { z } from 'zod';
-import {
-  cuidSchema,
-  imageAssetSchema,
-  paginationSchema,
-} from './common.validator.js';
-
-export const donationsQuerySchema = paginationSchema;
-export const donationIdParamSchema = z.object({
-  id: cuidSchema,
-});
+import { imageAssetSchema, paginationSchema } from './common.validator.js';
 
 export const createDonationSchema = z.object({
   donationDate: z.iso.date({ message: 'Valid date required' }),
@@ -20,7 +11,3 @@ export const createDonationSchema = z.object({
 });
 
 export const updateDonationSchema = createDonationSchema.partial();
-export const donationLikesQuerySchema = paginationSchema;
-
-export type CreateDonationInput = z.infer<typeof createDonationSchema>;
-export type UpdateDonationInput = z.infer<typeof updateDonationSchema>;

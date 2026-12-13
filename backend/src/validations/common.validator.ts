@@ -41,6 +41,3 @@ export const imageAssetSchema = z.object({
   url: z.string().url('Invalid image URL'),
   public_id: z.string().min(1, 'public_id is required'),
 });
-export const idParamSchema = z.object({
-  id: cuidSchema,
-});

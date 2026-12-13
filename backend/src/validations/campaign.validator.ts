@@ -25,5 +25,4 @@ export const createCampaignSchema = z.object({
 });
 
 export const updateCampaignSchema = createCampaignSchema.partial();
-export type CreateCampaignInput = z.infer<typeof createCampaignSchema>;
-export type UpdateCampaignInput = z.infer<typeof updateCampaignSchema>;
+ 

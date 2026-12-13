@@ -14,10 +14,6 @@ export const bloodRequestsQuerySchema = paginationSchema.extend({
   district: z.string().optional(),
 });
 
-export const bloodRequestIdParamSchema = z.object({
-  id: cuidSchema,
-});
-
 export const createBloodRequestSchema = z.object({
   patientName: z.string().trim().min(2, 'Patient name is required').max(120),
   bloodGroup: bloodGroupSchema,
@@ -39,8 +35,3 @@ export const approveBloodRequestSchema = z.object({
 export const adminRequestSchema = bloodRequestsQuerySchema.extend({
   status: requestStatusSchema.optional(),
 });
-
-export const myBloodRequestsQuerySchema = paginationSchema;
-
-export type CreateBloodRequestInput = z.infer<typeof createBloodRequestSchema>;
-export type UpdateBloodRequestInput = z.infer<typeof updateBloodRequestSchema>;
