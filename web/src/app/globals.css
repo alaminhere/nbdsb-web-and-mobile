@@ -1,48 +1,36 @@
-@import 'tailwindcss';
+@import "tailwindcss";
 
 :root {
-  /* Background */
-  --background: #080b10;
-  --secondary-background: #0e131b;
-  --surface: #151c26;
-  --surface-hover: #1c2633;
+  --background: #0d1520;
+  --secondary-background: #121d2a;
+  --surface: #172333;
+  --surface-hover: #203147;
 
-  /* Borders */
-  --border: #27313f;
-  --border-hover: #3b4859;
+  --border: #2a3a4f;
+  --border-hover: #40536b;
 
-  /* Text */
-  --text-primary: #f8fafc;
-  --text-muted: #9ba7b6;
+  --text-primary: #f1f5f9;
+  --text-muted: #a7b5c7;
 
-  /* Brand */
-  --primary: #c11235;
-  --primary-hover: #a30f2d;
-  --accent: #f04462;
+  --primary: #d45b72;
+  --primary-hover: #ba455d;
+  --accent: #e995a3;
 
-  /* Status */
   --error: #f87171;
-
   --success: #4ade80;
-  --success-bg: #0f2e1b;
-
+  --success-bg: #142f25;
   --warning: #fbbf24;
-  --warning-bg: #3a2a08;
-
-  --info: #93c5fd;
-  --info-bg: #0f2a4d;
-
+  --warning-bg: #33290f;
+  --info: #7dd3fc;
+  --info-bg: #142b40;
   --danger: #fca5a5;
-  --danger-bg: #3b0d0d;
+  --danger-bg: #3a1c25;
 
-  /* Buttons */
-  --btn-primary-text: var(--text-primary);
+  --btn-primary-text: #ffffff;
   --btn-primary-bg: var(--primary);
-
   --btn-secondary-text: var(--text-primary);
   --btn-secondary-bg: var(--surface);
 
-  /* Shadows */
   --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.22);
   --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.35);
 

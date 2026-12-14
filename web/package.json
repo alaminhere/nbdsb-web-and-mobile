@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "docker:clean": "docker compose stop web && docker run --rm -v nbdsb_application_web_next:/cache alpine sh -c 'find /cache -mindepth 1 -delete' && docker compose up -d web"
   },
   "dependencies": {
     "@reduxjs/toolkit": "^2.16.0",
@@ -28,6 +29,7 @@
     "@types/react-dom": "^19.3.0",
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.4.6",
+    "prettier": "^3.10.3",
     "prettier-plugin-tailwindcss": "^0.8.1",
     "tailwindcss": "^4.3.3",
     "typescript": "^5.9.3"
