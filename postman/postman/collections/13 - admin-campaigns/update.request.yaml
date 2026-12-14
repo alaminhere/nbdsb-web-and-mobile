@@ -1,0 +1,13 @@
+$kind: http-request
+url: http://localhost:5000/api/v1/admin/campaigns/cmx8zumdw00000tls7kwf3tm7
+method: PATCH
+headers:
+  x-client-type: web
+body:
+  type: json
+  content: |-
+    {
+        "title": "Donate Blood, Save Lives (Updated)",
+        "content": "Updated details for the camp."
+    }
+order: 13100

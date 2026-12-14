@@ -1,0 +1,6 @@
+$kind: http-request
+url: http://localhost:5000/api/v1/admin/users?search=alamin&role=user&status=active
+method: GET
+headers:
+  x-client-type: web
+order: 10050

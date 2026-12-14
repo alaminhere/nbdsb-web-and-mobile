@@ -1,0 +1,6 @@
+$kind: http-request
+url: http://localhost:5000/api/v1/donors/cmx695wer00000up98q1426jb
+method: GET
+headers:
+  x-client-type: web
+order: 7100

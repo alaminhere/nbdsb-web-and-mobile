@@ -1,0 +1,21 @@
+$kind: http-request
+url: http://localhost:5000/api/v1/blood-requests
+method: POST
+headers:
+  x-client-type: web
+body:
+  type: json
+  content: |-
+    {
+        "patientName": "Karim",
+        "bloodGroup": "A_POS",
+        "unitsNeeded": 2,
+        "hospitalName": "Dhaka Medical College Hospital",
+        "division": "Dhaka",
+        "district": "Dhaka",
+        "contactPhone": "01700000000",
+        "details": "Surgery tomorrow morning",
+        "urgency": "urgent",
+        "neededDate": "2026-12-10"
+    }
+order: 5000

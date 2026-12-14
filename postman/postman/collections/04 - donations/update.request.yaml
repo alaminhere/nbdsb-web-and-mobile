@@ -1,0 +1,15 @@
+$kind: http-request
+url: http://localhost:5000/api/v1/donations/cmx5gwc9g0001gzp9kydfrvnc
+method: PATCH
+headers:
+  x-client-type: web
+body:
+  type: json
+  content: |-
+    {
+        "coverImage": {
+            "url": "https://res.cloudinary.com/dcoqpsz6e/image/upload/v1796175767/Screenshot_from_2026-12-01_17-32-07_mjjm6z.png",
+            "public_id": "Screenshot_from_2026-12-01_17-32-07_mjjm6z"
+        }
+    }
+order: 6400

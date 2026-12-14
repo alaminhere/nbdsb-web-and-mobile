@@ -1,0 +1,6 @@
+$kind: http-request
+url: http://localhost:5000/api/v1/campaigns/cmx8zumdw00000tls7kwf3tm7
+method: GET
+headers:
+  x-client-type: web
+order: 7300

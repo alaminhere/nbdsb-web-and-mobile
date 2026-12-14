@@ -1,0 +1,14 @@
+$kind: http-request
+url: http://localhost:5000/api/v1/donations/PASTE_DONATION_ID_HERE
+method: PATCH
+headers:
+  x-client-type: web
+body:
+  type: json
+  content: |-
+    {
+        "coverImage": null,
+        "place": null,
+        "note": null
+    }
+order: 6470

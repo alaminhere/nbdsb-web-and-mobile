@@ -1,0 +1,6 @@
+$kind: http-request
+url: http://localhost:5000/api/v1/admin/users/PASTE_USER_ID_HERE/sessions
+method: GET
+headers:
+  x-client-type: web
+order: 10150

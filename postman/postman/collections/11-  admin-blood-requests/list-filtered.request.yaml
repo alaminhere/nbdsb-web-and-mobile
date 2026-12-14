@@ -1,0 +1,6 @@
+$kind: http-request
+url: http://localhost:5000/api/v1/admin/blood-requests?status=approved&group=A_POS&district=Dhaka&urgency=urgent
+method: GET
+headers:
+  x-client-type: web
+order: 11070

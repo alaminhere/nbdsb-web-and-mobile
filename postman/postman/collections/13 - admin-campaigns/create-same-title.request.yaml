@@ -1,0 +1,15 @@
+$kind: http-request
+url: http://localhost:5000/api/v1/admin/campaigns
+method: POST
+headers:
+  x-client-type: web
+body:
+  type: json
+  content: |-
+    {
+        "title": "Donate Blood, Save Lives",
+        "content": "Second campaign with the same title, to test slug uniqueness.",
+        "image": null,
+        "isFeatured": false
+    }
+order: 13050

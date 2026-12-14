@@ -1,0 +1,14 @@
+$kind: http-request
+url: http://localhost:5000/api/v1/users/me/profile
+method: PATCH
+headers:
+  x-client-type: web
+body:
+  type: json
+  content: |-
+    {
+        "name": "Alamin Updated",
+        "phone": "01700000000",
+        "avatar": null
+    }
+order: 3100

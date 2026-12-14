@@ -1,0 +1,12 @@
+$kind: http-request
+url: http://localhost:5000/api/v1/users/me/notification-settings
+method: PATCH
+headers:
+  x-client-type: web
+body:
+  type: json
+  content: |-
+    {
+        "pushEnabled": false
+    }
+order: 3300

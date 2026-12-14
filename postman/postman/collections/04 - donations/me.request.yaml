@@ -1,0 +1,9 @@
+$kind: http-request
+url: http://localhost:5000/api/v1/donations/me?page=1&limit=10
+method: GET
+headers:
+  x-client-type: web
+queryParams:
+  page: "1"
+  limit: "10"
+order: 6200

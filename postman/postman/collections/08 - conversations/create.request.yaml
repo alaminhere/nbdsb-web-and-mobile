@@ -1,0 +1,12 @@
+$kind: http-request
+url: http://localhost:5000/api/v1/conversations
+method: POST
+headers:
+  x-client-type: web
+body:
+  type: json
+  content: |-
+    {
+        "userId": "PASTE_OTHER_USER_ID_HERE"
+    }
+order: 14000

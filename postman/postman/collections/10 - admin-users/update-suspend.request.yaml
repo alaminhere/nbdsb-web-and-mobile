@@ -1,0 +1,12 @@
+$kind: http-request
+url: http://localhost:5000/api/v1/admin/users/PASTE_USER_ID_HERE
+method: PATCH
+headers:
+  x-client-type: web
+body:
+  type: json
+  content: |-
+    {
+        "status": "suspended"
+    }
+order: 10200

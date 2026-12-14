@@ -1,0 +1,6 @@
+$kind: http-request
+url: http://localhost:5000/api/v1/notifications/PASTE_NOTIFICATION_ID_HERE/read
+method: PATCH
+headers:
+  x-client-type: web
+order: 8200

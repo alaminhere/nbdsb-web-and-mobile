@@ -1,0 +1,20 @@
+$kind: http-request
+url: http://localhost:5000/api/v1/donations
+method: POST
+headers:
+  x-client-type: web
+body:
+  type: json
+  content: |-
+    {
+        "donationDate": "2026-11-20",
+        "units": 1,
+        "donationCount": 3,
+        "coverImage": {
+            "url": "https://res.cloudinary.com/demo/image/upload/test_cover_1.jpg",
+            "public_id": "test/fake_donation_cover_1"
+        },
+        "place": "Dhaka Medical College Hospital",
+        "note": "Successful donation"
+    }
+order: 6000

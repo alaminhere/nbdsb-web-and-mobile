@@ -1,0 +1,13 @@
+$kind: http-request
+url: http://localhost:5000/api/v1/auth/signin
+method: POST
+headers:
+  x-client-type: web
+body:
+  type: json
+  content: |-
+    {
+        "identifier": "hello@alaminhere.com",
+        "password": "secret123"
+    }
+order: 2000

@@ -1,0 +1,6 @@
+$kind: http-request
+url: http://localhost:5000/api/v1/campaigns?upcoming=true
+method: GET
+headers:
+  x-client-type: web
+order: 7270

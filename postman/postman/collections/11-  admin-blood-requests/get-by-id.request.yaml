@@ -1,0 +1,6 @@
+$kind: http-request
+url: http://localhost:5000/api/v1/admin/blood-requests/cmx5eyvkd0001app9g2im92ea
+method: GET
+headers:
+  x-client-type: web
+order: 11100

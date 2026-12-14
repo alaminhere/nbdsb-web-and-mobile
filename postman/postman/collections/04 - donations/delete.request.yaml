@@ -1,0 +1,6 @@
+$kind: http-request
+url: http://localhost:5000/api/v1/donations/cmx5gwc9g0001gzp9kydfrvnc
+method: DELETE
+headers:
+  x-client-type: web
+order: 6500

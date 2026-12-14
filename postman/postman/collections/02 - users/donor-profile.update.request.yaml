@@ -1,0 +1,14 @@
+$kind: http-request
+url: http://localhost:5000/api/v1/users/me/donor-profile
+method: PATCH
+headers:
+  x-client-type: web
+body:
+  type: json
+  content: |-
+    {
+        "about": "Updated bio",
+        "isAvailable": false,
+        "donationCount": 3
+    }
+order: 3800

@@ -1,0 +1,12 @@
+$kind: http-request
+url: http://localhost:5000/api/v1/users/me/push-token
+method: POST
+headers:
+  x-client-type: web
+body:
+  type: json
+  content: |-
+    {
+        "token": "test_fcm_token_abcdefghijklmnopqrstuvwxyz_1234567890"
+    }
+order: 3400

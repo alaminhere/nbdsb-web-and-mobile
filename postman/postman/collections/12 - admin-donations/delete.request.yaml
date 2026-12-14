@@ -1,0 +1,6 @@
+$kind: http-request
+url: http://localhost:5000/api/v1/admin/donations/PASTE_DONATION_ID_HERE
+method: DELETE
+headers:
+  x-client-type: web
+order: 12900

@@ -1,0 +1,14 @@
+$kind: http-request
+url: http://localhost:5000/api/v1/admin/donations/cmx5gwbjb0000gzp9d0ag71oy
+method: PATCH
+headers:
+  x-client-type: web
+body:
+  type: json
+  content: |-
+    {
+        "units": 8,
+        "place": "Square Hospital",
+        "note": "Corrected by admin"
+    }
+order: 12200

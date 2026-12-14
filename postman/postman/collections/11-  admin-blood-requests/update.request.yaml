@@ -1,0 +1,14 @@
+$kind: http-request
+url: http://localhost:5000/api/v1/admin/blood-requests/cmx5eyvkd0001app9g2im92ea
+method: PATCH
+headers:
+  x-client-type: web
+body:
+  type: json
+  content: |-
+    {
+        "hospitalName": "Square Hospital",
+        "unitsNeeded": 3,
+        "patientName": "rakib"
+    }
+order: 11200
