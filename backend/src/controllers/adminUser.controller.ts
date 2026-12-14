@@ -160,12 +160,17 @@ export const adminUpdateUser = async (
         'You cannot modify a user with an equal or higher role',
       );
 
-    if (
-      role !== undefined &&
-      actor.role !== 'admin' &&
-      actor.role !== 'superAdmin'
-    ) {
-      throw new ApiError(403, 'Only admins and super admins can change roles');
+    if (role !== undefined) {
+      if (actor.role !== 'admin' && actor.role !== 'superAdmin') {
+        throw new ApiError(
+          403,
+          'Only admins and super admins can change roles',
+        );
+      }
+
+      if (RANK[role] >= RANK[actor.role]) {
+        throw new ApiError(403, 'You cannot assign an equal or higher role');
+      }
     }
 
     const statusChanged = status !== undefined && status !== target.status;

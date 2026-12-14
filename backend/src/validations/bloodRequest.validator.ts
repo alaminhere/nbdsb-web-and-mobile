@@ -29,9 +29,16 @@ export const createBloodRequestSchema = z.object({
 
 export const updateBloodRequestSchema = createBloodRequestSchema.partial();
 
-export const approveBloodRequestSchema = z.object({
-  status: requestStatusSchema,
-});
+export const approveBloodRequestSchema = z
+  .object({
+    status: requestStatusSchema,
+    reason: z.string().trim().min(1).max(500).optional(),
+  })
+  .refine(data => data.status !== 'rejected' || !!data.reason, {
+    message: 'Rejection reason is required',
+    path: ['reason'],
+  });
+  
 export const adminRequestSchema = bloodRequestsQuerySchema.extend({
   status: requestStatusSchema.optional(),
 });

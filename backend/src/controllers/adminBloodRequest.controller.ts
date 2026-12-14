@@ -131,7 +131,7 @@ export const adminUpdateBloodRequestStatus = async (
 ) => {
   try {
     const id = String(req.params.id);
-    const { status } = approveBloodRequestSchema.parse(req.body);
+    const { status, reason } = approveBloodRequestSchema.parse(req.body);
 
     const existing = await prisma.bloodRequest.findUnique({
       where: { id },
@@ -198,7 +198,7 @@ export const adminUpdateBloodRequestStatus = async (
         type: NOTIFICATION_TYPE.request_rejected,
         title: 'Your blood request was rejected',
         body: null,
-        data: { requestId: id },
+        data: { requestId: id, ...(reason && { reason }) },
       });
 
     return sendResponse(

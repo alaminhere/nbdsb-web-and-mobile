@@ -20,7 +20,7 @@ const isUniqueViolation = (e: unknown) =>
 const findByClientId = (senderId: string, clientId: string) =>
   prisma.message.findUnique({
     where: { senderId_clientId: { senderId, clientId } },
-    select: messageSelect,
+    select: { ...messageSelect, conversationId: true },
   });
 
 export function registerMessageHandlers(socket: AppSocket): void {
@@ -56,8 +56,16 @@ export function registerMessageHandlers(socket: AppSocket): void {
 
       // a retry of a message that was already saved: answer with the saved one
       const duplicate = await findByClientId(senderId, clientId);
-      if (duplicate)
+      if (duplicate) {
+        if (duplicate.conversationId !== conversationId) {
+          return ack?.({
+            ok: false,
+            error: 'client_id_already_used',
+          });
+        }
+
         return ack?.({ ok: true, message: toMessageDto(duplicate) });
+      }
 
       let saved;
       try {
@@ -80,6 +88,14 @@ export function registerMessageHandlers(socket: AppSocket): void {
         if (!isUniqueViolation(e)) throw e;
         const winner = await findByClientId(senderId, clientId);
         if (!winner) throw e;
+
+        if (winner.conversationId !== conversationId) {
+          return ack?.({
+            ok: false,
+            error: 'client_id_already_used',
+          });
+        }
+
         return ack?.({ ok: true, message: toMessageDto(winner) });
       }
 

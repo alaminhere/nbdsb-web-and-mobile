@@ -88,11 +88,14 @@ export const updateMyProfile = async (
       if (taken) throw new ApiError(409, 'Email already in use');
     }
 
-    // Get existing avatar
-    const existingUser = await prisma.user.findUnique({
-      where: { id: userId },
-      select: { avatar: true },
-    });
+    // Get existing avatar only when avatar is being updated
+    const existingUser =
+      avatar !== undefined
+        ? await prisma.user.findUnique({
+            where: { id: userId },
+            select: { avatar: true },
+          })
+        : null;
 
     const data = {
       ...(name !== undefined && { name }),
@@ -108,19 +111,32 @@ export const updateMyProfile = async (
       where: { id: userId },
       data,
     });
-    const publicId = toPublicId(existingUser?.avatar);
-    if (publicId) {
-      await deleteCloudinaryImage(publicId);
+
+    // Delete old image only if avatar actually changed
+    if (avatar !== undefined) {
+      const oldPublicId = toPublicId(existingUser?.avatar);
+      const newPublicId = toPublicId(avatar);
+
+      if (oldPublicId && oldPublicId !== newPublicId) {
+        await deleteCloudinaryImage(oldPublicId);
+      }
     }
 
     getIO()
       .to(ROOMS.user(userId))
       .emit(SOCKET_EVENTS.profile.updated, { userId });
 
-    getIO()
-      .to(ROOMS.donors)
-      .to(ROOMS.user(userId))
-      .emit(SOCKET_EVENTS.donor.updated, { donorId: userId });
+    const donor = await prisma.donorProfile.findUnique({
+      where: { userId },
+      select: { id: true },
+    });
+
+    if (donor) {
+      getIO()
+        .to(ROOMS.donors)
+        .to(ROOMS.user(userId))
+        .emit(SOCKET_EVENTS.donor.updated, { donorId: donor.id });
+    }
 
     return sendResponse(res, 200, true, 'Profile updated successfully');
   } catch (err) {
@@ -217,27 +233,47 @@ export const updateMyPassword = async (
       where: { id: userId },
       select: { passwordHash: true },
     });
+
     if (!user) throw new ApiError(404, 'User not found');
-    if (!user.passwordHash)
+    if (!user.passwordHash) {
       throw new ApiError(
         400,
         'Password change is not available for this account.',
       );
+    }
 
     const ok = await comparePassword(currentPassword, user.passwordHash);
     if (!ok) throw new ApiError(400, 'Current password is incorrect');
 
-    await prisma.user.update({
-      where: { id: userId },
-      data: { passwordHash: await hashPassword(newPassword) },
+    const passwordHash = await hashPassword(newPassword);
+
+    const sessions = await prisma.session.findMany({
+      where: { userId, revokedAt: null },
+      select: { id: true },
     });
 
+    await prisma.$transaction(async tx => {
+      await tx.user.update({
+        where: { id: userId },
+        data: { passwordHash },
+      });
+
+      await tx.session.updateMany({
+        where: { userId, revokedAt: null },
+        data: { revokedAt: new Date(), pushToken: null },
+      });
+    });
+
+    for (const session of sessions) {
+      emitSessionRevoked(session.id);
+    }
+
+    disconnectUser(userId);
     return sendResponse(res, 200, true, 'Password updated successfully');
   } catch (err) {
     next(err);
   }
 };
-
 /*-----------------------------------------*
  * notification settings stored per session
  *-----------------------------------------*/
@@ -525,6 +561,7 @@ export const createMyDonorProfile = async (
 /*-----------------------------------------*
  * update my donor profile
  *-----------------------------------------*/
+
 export const updateMyDonorProfile = async (
   req: Request,
   res: Response,
@@ -536,10 +573,19 @@ export const updateMyDonorProfile = async (
 
     const exists = await prisma.donorProfile.findUnique({
       where: { userId },
-      select: { id: true },
+      select: { id: true, donationCount: true },
     });
-    if (!exists)
+
+    if (!exists) {
       throw new ApiError(404, 'Donor profile not found. Create one first.');
+    }
+
+    if (
+      body.donationCount !== undefined &&
+      body.donationCount < exists.donationCount
+    ) {
+      throw new ApiError(400, 'Donation count can only be increased');
+    }
 
     const donor = await prisma.donorProfile.update({
       where: { userId },
