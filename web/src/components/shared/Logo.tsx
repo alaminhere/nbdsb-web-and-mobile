@@ -1,30 +1,26 @@
-import Image from 'next/image';
-import Link from 'next/link';
+import Image from "next/image";
+import Link from "next/link";
 
 const Logo = () => {
   return (
     <Link
       href="/"
-      aria-label="Nobojagoron Home"
-      className="group inline-flex items-center gap-2.5"
+      aria-label="Nobojagoron Blood Donation Home"
+      className="group bg-surface border-border hover:border-border-hover inline-flex items-center gap-2.5 rounded-full border py-1 pr-4 pl-1.5 transition-colors"
     >
-      <Image
-        src="/image/logo_v1_.png"
-        width={40}
-        height={40}
-        alt="Nobojagoron"
-        priority
-        className="size-9 object-contain"
-      />
+      <span className="bg-primary/10 flex size-9 shrink-0 items-center justify-center rounded-full">
+        <Image
+          src="/image/logo_v1_.png"
+          width={40}
+          height={40}
+          alt="Nobojagoron"
+          priority
+          className="size-6 object-contain"
+        />
+      </span>
 
-      <span className="flex flex-col gap-0.5">
-        <span className="text-base leading-tight font-bold tracking-tight text-text-primary">
-          Nobojagoron
-        </span>
-
-        <span className="text-[10px] leading-tight font-medium tracking-widest text-text-muted">
-          BLOOD DONATION
-        </span>
+      <span className="text-text-primary text-[15px] leading-tight font-bold tracking-tight">
+        Nobojagoron
       </span>
     </Link>
   );

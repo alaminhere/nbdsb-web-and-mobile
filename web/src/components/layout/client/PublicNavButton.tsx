@@ -1,8 +1,8 @@
-'use client';
+"use client";
 
-import Button from '@/components/ui/button';
-import { Bell, User } from 'lucide-react';
-import Link from 'next/link';
+import Button from "@/components/ui/button";
+import { Bell, User } from "lucide-react";
+import Link from "next/link";
 
 const NavButton = () => {
   const isLogging = true;
@@ -14,23 +14,23 @@ const NavButton = () => {
         <>
           <Link
             href="/notifications"
-            className="flex justify-center items-center bg-surface p-2 rounded-full relative mr-2"
+            className="bg-surface border-border relative mr-1 flex items-center justify-center rounded-full border p-2"
           >
-            <span className="w-4 h-4 bg-primary flex justify-center items-center text-[10px] text-text-primary rounded-full p-0.5 absolute -top-0.5 -right-1.5">
+            <span className="bg-primary text-text-primary absolute -top-0.5 -right-1.5 flex size-3.5 items-center justify-center rounded-full p-0.5 text-[10px]">
               {count}
             </span>
-            <Bell size={16} />
+            <Bell size={18} />
           </Link>
-          <Link href={'/dashboard'}>
+          <Link href={"/dashboard"}>
             <Button size="sm" variant="secondary" className="hidden md:flex">
               Dashboard
             </Button>
           </Link>
           <Link
             href="/dashboard"
-            className="md:hidden mr-2 bg-surface p-2 rounded-full"
+            className="bg-surface border-border mr-1 rounded-full border p-2 md:hidden"
           >
-            <User size={16} />
+            <User size={18} />
           </Link>
         </>
       ) : (

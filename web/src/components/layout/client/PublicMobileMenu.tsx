@@ -24,7 +24,7 @@ const MobileMenu = ({
     <div className={clsx("flex flex-col items-end", className)}>
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="bg-surface flex h-10 w-10 cursor-pointer items-center justify-center rounded-md"
+        className="bg-surface border-border flex size-9 cursor-pointer items-center justify-center rounded-md border"
       >
         {isOpen ? <X size={28} /> : <Menu size={25} />}
       </button>

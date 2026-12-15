@@ -70,7 +70,7 @@ const PublicFooter = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-[1.5fr_1fr_1fr_1fr] gap-6">
           <div className="">
             <Logo />
-            <p className="p14 mt-1 w-full md:w-[80%]">
+            <p className="p14 mt-4 w-full md:w-[80%]">
               A free, community-run network that connects voluntary blood donors
               with patients in need, across every district of Bangladesh.
             </p>
