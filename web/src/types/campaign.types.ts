@@ -1,4 +1,4 @@
-import { ImageAsset } from "./index.types";
+import { ApiRes, ImageAsset } from "./index.types";
 
 export type Campaign = {
   id: string;
@@ -19,24 +19,16 @@ export type CampaignFilterQry = {
   upcoming?: boolean;
 };
 
-export type CampaignFilterRes = {
-  message: string;
-  success: boolean;
-  data: {
-    campaigns: Campaign[];
-    totalPage: number;
-    totalItems: number;
-    currentPage: number;
-  };
-};
+export type CampaignFilterRes = ApiRes<{
+  campaigns: Campaign[];
+  totalPage: number;
+  totalItems: number;
+  currentPage: number;
+}>;
 
-export type CampaignByIdApiRes = {
-  message: string;
-  success: boolean;
-  data: {
-    campaign: Campaign;
-  };
-};
+export type CampaignByIdApiRes = ApiRes<{
+  campaign: Campaign;
+}>;
 
 export type CampaignByIdApiQry = {
   id: string;

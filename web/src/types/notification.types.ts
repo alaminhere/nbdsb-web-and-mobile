@@ -1,3 +1,5 @@
+import { ApiRes } from "./index.types";
+
 export type BaseNotification = {
   id: string;
   userId: string;
@@ -45,11 +47,17 @@ export type Notification =
   | NewCampaignNotification
   | NewMessageNotification;
 
-export type NotificationRes = {
-  message: string;
-  success: boolean;
-  data: {
-    notifications: Notification[];
-    unreadCount: number;
-  };
+export type NotificationRes = ApiRes<{
+  notifications: Notification[];
+  unreadCount: number;
+}>;
+
+export type NotificationFilterQry = {
+  page?: number;
+  limit?: number;
+  unreadOnly?: boolean;
 };
+
+export type UnreadNotificationCountRes = ApiRes<{
+  count: number;
+}>;

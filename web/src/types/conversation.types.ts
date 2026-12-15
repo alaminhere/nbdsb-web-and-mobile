@@ -1,4 +1,4 @@
-import { ImageAsset, MessageStatus } from "./index.types";
+import { ApiRes, ImageAsset, MessageStatus } from "./index.types";
 
 export type Conversation = {
   id: string;
@@ -21,15 +21,36 @@ export type Message = {
   senderId: string;
   content: string;
   createdAt: string;
-  clientId?: string;
+  clientId: string;
   sender: {
     id: string;
     name: string;
   };
-  status: MessageStatus; // "sending" | "sent" | "failed";
+  status: MessageStatus;
 };
 export type MessageSent = {
   conversationId: string;
   content: string;
   clientId: string;
+};
+
+export type ConversationRes = ApiRes<{
+  conversations: Conversation[];
+}>;
+
+export type CreateConversationReq = {
+  userId: string;
+};
+
+export type MessagesRes = ApiRes<{
+  messages: Message[];
+  nextCursor: string | null;
+  hasMore: boolean;
+}>;
+
+
+export type ConversationByIdApiQry = {
+  id: string;
+  limit?: number;
+  cursor?: string;
 };

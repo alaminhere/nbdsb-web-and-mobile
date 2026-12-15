@@ -1,84 +1,47 @@
-import { ImageAsset } from "./index.types";
+import { ApiRes, ImageAsset } from "./index.types";
 
-export type Donation = {
+type DonationFields = {
+  donationDate: string;
+  units: number;
+  donationCount: number;
+  coverImage: ImageAsset | null;
+  place: string | null;
+  note: string | null;
+};
+
+export type Donation = DonationFields & {
   id: string;
   donor: {
     id: string;
     name: string;
     phone: string;
+    avatar: ImageAsset | null;
   };
-  donationDate: string;
-  likeCount: number;
-
-  units: number;
-  donationCount: number;
-  coverImage: ImageAsset | null;
-  place: string | null;
-  note: string | null;
   createdAt: string;
 };
 
-export type DonationLike = {
-  id: string;
-  donationId: string;
-  userId: string;
-  createdAt: string;
-};
-
-export type LikeResult = {
-  liked: boolean;
-  likeCount: number;
-};
-
-// blood donation page
-
-export type DonationFilterQry = {
+export type DonationQry = {
   page?: number;
   limit?: number;
 };
 
-export type DonationFilterRes = {
-  message: string;
-  success: boolean;
-  data: {
-    donations: Donation[];
-    totalPage: number;
-    totalItems: number;
-    currentPage: number;
-  };
-};
+export type DonationRes = ApiRes<{
+  donations: Donation[];
+  totalPage: number;
+  totalItems: number;
+  currentPage: number;
+}>;
 
-export type DonationByIdApiRes = {
-  message: string;
-  success: boolean;
-  data: {
-    donation: Donation;
-  };
-};
+export type DonationByIdApiRes = ApiRes<{
+  donation: Donation;
+}>;
+
 export type DonationByIdApiQry = {
   id: string;
 };
 
-export type ApiRes = {
-  message: string;
-  success: boolean;
-};
-
-export type CreateDonationReq = {
-  donationDate: string;
-  units: number;
-  donationCount: number;
-  coverImage: ImageAsset | null;
-  place: string | null;
-  note: string | null;
-};
+export type CreateDonationReq = DonationFields;
 
 export type UpdateDonationReq = {
   id: string;
-  donationDate?: string;
-  units?: number;
-  donationCount?: number;
-  coverImage?: ImageAsset | null;
-  place?: string | null;
-  note?: string | null;
-};
+} & Partial<DonationFields>;

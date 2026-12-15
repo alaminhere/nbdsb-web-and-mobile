@@ -1,11 +1,6 @@
-import { BloodGroup, ImageAsset, UserRole, UserStatus } from "./index.types";
+import { ImageAsset, UserRole, UserStatus } from "./index.types";
 
-export type ApiRes<T = unknown> = {
-  success: boolean;
-  message: string;
-  data?: T;
-};
-export interface SignUpFormType {
+export interface SignUpReq {
   name: string;
   email: string;
   phone: string;
@@ -15,16 +10,26 @@ export interface SignUpFormType {
   agree: boolean;
 }
 
+export type VerifyReq = {
+  otp: string;
+};
 
-export interface SignInFormType {
+export interface SignInReq {
   identifier: string;
   password: string;
 }
-export interface ResetPasswordFormType {
+export type ForgotPasswordReq = {
+  email: string;
+};
+
+export interface ResetPasswordReq {
   password: string;
   confirmPassword: string;
 }
 
+export type GoogleSigninInput = {
+  idToken: string;
+};
 
 export interface UpdatePassword {
   currentPassword: string;
@@ -41,6 +46,4 @@ export type AuthUser = {
   avatar: ImageAsset | null;
   role: UserRole;
   status: UserStatus;
-  bloodGroup: BloodGroup;
-  isAvailable: boolean;
 };

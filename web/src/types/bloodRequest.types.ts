@@ -1,7 +1,23 @@
 import { District, Division } from "@/constants/locations";
-import { BloodGroup, ImageAsset, RequestStatus, Urgency } from "./index.types";
+import {
+  ApiRes,
+  BloodGroup,
+  ImageAsset,
+  RequestStatus,
+  Urgency,
+} from "./index.types";
 
 // blood request page
+type BloodRequestBase = {
+  patientName: string;
+  bloodGroup: BloodGroup;
+  unitsNeeded: number;
+  hospitalName: string;
+  division: string | null;
+  district: string | null;
+  urgency: Urgency;
+  neededDate: string | null;
+};
 
 export type BloodFilterQry = {
   urgency?: Urgency;
@@ -11,103 +27,77 @@ export type BloodFilterQry = {
   page?: number;
   limit?: number;
 };
-
-export type BloodRequest = {
-  id: string;
-  requester: {
-    id: string;
-    name: string;
-    avatar: ImageAsset | null;
-    isAvailable: boolean;
-    phone: string;
-  };
-  patientName: string;
-  bloodGroup: BloodGroup;
-  unitsNeeded: number;
-  hospitalName: string;
-  division: string | null;
-  district: string | null;
-  urgency: Urgency;
-  neededDate: string | null;
+export type AdminBloodRequestsQry = BloodFilterQry & {
+  status?: RequestStatus;
 };
 
-export type BloodFilterRes = {
-  message: string;
-  success: boolean;
-  data: {
-    requests: BloodRequest[];
-    totalPage: number;
-    totalItems: number;
-    currentPage: number;
-  };
+export type BloodRequest = BloodRequestBase & {
+  id: string;
+  status: RequestStatus;
 };
 
-// single blood request
-export type BloodRequestById = {
-  id: string;
+export type BloodFilterRes = ApiRes<{
+  requests: BloodRequest[];
+  totalPage: number;
+  totalItems: number;
+  currentPage: number;
+}>;
+
+export type adminBloodRequest = BloodRequest & {
+  createdAt: string;
   requester: {
     id: string;
     name: string;
     avatar: ImageAsset | null;
     phone: string;
   };
-  patientName: string;
-  bloodGroup: BloodGroup;
-  unitsNeeded: number;
-  hospitalName: string;
-  division: string | null;
-  district: string | null;
+};
+export type adminBloodFilterRes = ApiRes<{
+  requests: adminBloodRequest[];
+  totalPage: number;
+  totalItems: number;
+  currentPage: number;
+}>;
+
+export type BloodRequestById = BloodRequestBase & {
+  id: string;
+  requester: {
+    id: string;
+    name: string;
+    avatar: ImageAsset | null;
+    phone: string;
+  };
   contactPhone: string;
   details: string | null;
-  urgency: Urgency;
-  neededDate: string | null;
   status: RequestStatus;
   createdAt: string;
 };
-export type BloodReqByIdApiQry = {
-  id: string;
-};
 
-export type BloodReqByIdApiRes = {
-  message: string;
-  success: boolean;
-  data: {
-    request: BloodRequestById;
-  };
-};
-export type ApiRes = {
-  message: string;
-  success: boolean;
-};
+export type BloodReqByIdApiRes = ApiRes<{
+  request: BloodRequestById;
+}>;
 
-export type CreateBloodReq = {
-  patientName: string;
-  bloodGroup: BloodGroup;
-  unitsNeeded: number;
-  hospitalName: string;
-  division: string;
-  district: string;
+export type CreateBloodReq = BloodRequestBase & {
   contactPhone: string;
   details: string | null;
-  urgency: Urgency;
-  neededDate: string | null;
 };
 
 export type UpdateBloodReq = {
   id: string;
-  patientName?: string;
-  bloodGroup?: BloodGroup;
-  unitsNeeded?: number;
-  hospitalName?: string;
-  division?: string | null;
-  district?: string | null;
-  contactPhone?: string;
-  details?: string | null;
-  urgency?: Urgency;
-  neededDate?: string | null;
-  status?: RequestStatus;
+} & Partial<CreateBloodReq>;
+
+export type MyBloodRequestsQuery = {
+  page?: number;
+  limit?: number;
 };
+
 export type BloodReqApprovalReq = {
   id: string;
   status: RequestStatus;
+  reason?: string;
+};
+
+export type cancelMyBloodRequestReq = {
+  id: string;
+  status: "completed" | "cancelled";
 };

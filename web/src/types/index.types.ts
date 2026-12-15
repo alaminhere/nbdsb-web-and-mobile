@@ -40,7 +40,7 @@ export type NotificationType =
   | "new_campaign" // -> all users
   | "new_message"; // -> the other person in a chat
 
-export type ApiRes<T> = {
+export type ApiRes<T = unknown> = {
   message: string;
   success: boolean;
   data?: T;

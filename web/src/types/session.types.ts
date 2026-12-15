@@ -10,13 +10,5 @@ export type Session = {
   revokedAt: string | null;
   lastActiveAt: string;
   createdAt: string;
-};
-
-// GET /users/me/sessions — সব logged-in device
-export type SessionsRes = {
-  message: string;
-  success: boolean;
-  data: {
-    sessions: Session[];
-  };
+  isCurrent?: boolean;
 };
