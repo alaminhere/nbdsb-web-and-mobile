@@ -143,6 +143,21 @@
   }
 }
 
+.my-swal-popup {
+  border-radius: 16px;
+  background: var(--background);
+  color: var(--text-muted);
+}
+
+.my-swal-title {
+  color: var(--text);
+}
+
+.my-swal-button {
+  border-radius: 8px !important;
+  padding: 10px 24px !important;
+}
+
 .blood-heart {
   overflow: visible;
 }

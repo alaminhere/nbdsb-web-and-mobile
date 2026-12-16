@@ -1,8 +1,8 @@
-import clsx from 'clsx';
-import Label from './label';
-import { InputHTMLAttributes } from 'react';
-import { FieldError, Merge } from 'react-hook-form';
-import { CircleExclamationPoint } from 'lucide-react';
+import clsx from "clsx";
+import Label from "./label";
+import { InputHTMLAttributes } from "react";
+import { FieldError, Merge } from "react-hook-form";
+import { CircleExclamationPoint } from "lucide-react";
 
 interface Props extends InputHTMLAttributes<HTMLInputElement> {
   className?: string;
@@ -18,17 +18,17 @@ const Input = ({ className, label, error, ...props }: Props) => {
 
       <input
         className={clsx(
-          'text-sm text-text-primary w-full border border-border rounded-xl px-3.5 py-3.5  placeholder:text-placeholder placeholder:text-sm placeholder:capitalize bg-secondary-bg',
-          'focus:outline-1 outline-text-primary/50 focus:ring-4 ring-text-muted/30 disabled:opacity-60 disabled:cursor-not-allowed',
+          "text-text-primary border-border placeholder:text-placeholder bg-secondary-bg w-full rounded-xl border px-3.5 py-3.5 text-sm placeholder:text-sm",
+          "outline-text-primary/50 ring-text-muted/30 focus:ring-4 focus:outline-1 disabled:cursor-not-allowed disabled:opacity-60",
           error &&
-            'border-error ring-border-error focus:ring-1 focus:outline-1',
+            "border-error ring-border-error focus:ring-1 focus:outline-1",
           className,
         )}
         {...props}
       />
       {error && (
-        <span className="p12 mt-1.5 text-error flex items-center justify-start gap-1">
-          <CircleExclamationPoint size={11} className=" text-error" />
+        <span className="p12 text-error mt-1.5 flex items-center justify-start gap-1">
+          <CircleExclamationPoint size={11} className="text-error" />
           {error?.message}
         </span>
       )}
