@@ -1,7 +1,6 @@
 import Link from "next/link";
 import Button from "@/components/ui/button";
 import BloodHeart from "@/components/ui/BloodHeart";
-import DonorAvatar from "@/components/shared/DonorAvatar";
 import RequestLabel from "@/components/shared/RequestLabel";
 import ProgressBar from "@/components/shared/ProgressBar";
 
@@ -151,12 +150,18 @@ const Hero = () => {
 
             <div className="min-w-0 flex-1">
               <div className="border-border bg-surface rounded-2xl border p-4">
-                <DonorAvatar
-                  name="Tanvir Hasan"
-                  location="Mirpur, Dhaka"
-                  distance="2.1 km"
-                  bloodGroup="AB+"
-                />
+                <div className="flex items-center gap-3">
+                  <span className="bg-border text-accent flex size-10 shrink-0 items-center justify-center rounded-full text-sm font-medium">
+                    TH
+                  </span>
+
+                  <div className="min-w-0">
+                    <h4 className="text-text-primary truncate text-[15px]">
+                      Tanvir Hasan
+                    </h4>
+                    <p className="p12">Mirpur, Dhaka · 2.1 km</p>
+                  </div>
+                </div>
 
                 <div className="mt-3 flex items-center gap-1.5">
                   <span className="bg-success size-2 rounded-full" />

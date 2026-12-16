@@ -37,6 +37,6 @@ const donorApi = baseApi.injectEndpoints({
   }),
 });
 
-export const { useGetDonorsQuery, useGetDonorByIdQuery } = donorApi;
+export const { useGetDonorsQuery,useLazyGetDonorsQuery, useGetDonorByIdQuery } = donorApi;
 
 export default donorApi;

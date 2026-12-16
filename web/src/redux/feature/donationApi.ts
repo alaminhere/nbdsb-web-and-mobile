@@ -118,6 +118,24 @@ const donationApi = baseApi.injectEndpoints({
 
       providesTags: ["MyDonations"],
     }),
+
+    getDonationsByUserId: builder.query<
+      DonationRes,
+      DonationQry & { userId: string }
+    >({
+      query: ({ userId, page, limit }) => {
+        const params = new URLSearchParams();
+
+        if (page) params.set("page", page.toString());
+        if (limit) params.set("limit", limit.toString());
+
+        return {
+          url: `/donations/user/${userId}?${params.toString()}`,
+          method: "GET",
+        };
+      },
+      providesTags: ["DonationList"],
+    }),
   }),
   overrideExisting: false,
 });
@@ -129,6 +147,7 @@ export const {
   useUpdateDonationMutation,
   useDeleteDonationMutation,
   useGetMyDonationsQuery,
+  useGetDonationsByUserIdQuery
 } = donationApi;
 
 export default donationApi;

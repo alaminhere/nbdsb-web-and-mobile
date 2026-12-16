@@ -1,27 +1,56 @@
-"use client";
-import { ChevronRight } from "lucide-react";
-import { usePathname } from "next/navigation";
+import Link from "next/link";
 
-const Breadcrumb = ({
-  title,
-  className,
-}: {
-  title: string;
+export type BreadcrumbItem = {
+  label: string;
+  href?: string;
+};
+
+type BreadcrumbProps = {
+  items: BreadcrumbItem[];
   className?: string;
-}) => {
-  const segments = usePathname().split("/");
-  const path = segments[segments.length - 1];
+};
 
+const Breadcrumb = ({ items, className = "" }: BreadcrumbProps) => {
   return (
-    <div className={`flex items-center gap-1 ${className}`}>
-      <p className="text-text text-sm font-medium capitalize">{title}</p>
-      {path !== title.toLowerCase() && (
-        <div className="text-text flex items-center gap-1">
-          <ChevronRight size={14} className="text-text-muted!" />
-          <p className="text-text text-sm font-medium capitalize">{path}</p>
-        </div>
-      )}
-    </div>
+    <nav
+      aria-label="Breadcrumb"
+      className={`p12 mb-5 flex flex-wrap items-center gap-2 ${className}`}
+    >
+      {items.map((item, index) => {
+        const isLast = index === items.length - 1;
+
+        return (
+          <div
+            key={`${item.label}-${index}`}
+            className="flex items-center gap-2"
+          >
+            {isLast ? (
+              <span
+                aria-current="page"
+                className="text-text-primary font-medium"
+              >
+                {item.label}
+              </span>
+            ) : item.href ? (
+              <Link
+                href={item.href}
+                className="hover:text-text-primary transition-colors"
+              >
+                {item.label}
+              </Link>
+            ) : (
+              <span>{item.label}</span>
+            )}
+
+            {!isLast && (
+              <span aria-hidden="true" className="text-text-muted">
+                /
+              </span>
+            )}
+          </div>
+        );
+      })}
+    </nav>
   );
 };
 

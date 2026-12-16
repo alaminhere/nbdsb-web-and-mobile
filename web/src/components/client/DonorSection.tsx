@@ -1,12 +1,12 @@
 "use client";
 
 import { District, Division, isValidDistrict } from "@/constants/locations";
-import { useLazyDonorsByFilterQuery } from "@/redux/feature/donorSlice";
 import { BloodGroup } from "@/types/index.types";
 import { useSearchParams } from "next/navigation";
 import { useEffect } from "react";
 import DonorCard from "../shared/DonorCard";
 import Pagination from "../shared/Pagination";
+import { useLazyGetDonorsQuery } from "@/redux/feature/donorApi";
 
 const DonorSection = () => {
   const searchParams = useSearchParams();
@@ -16,12 +16,12 @@ const DonorSection = () => {
   const currentName = searchParams.get("name")?.toLowerCase();
   const page = Number(searchParams.get("page"));
 
-  const [donorsByFilter, { data }] = useLazyDonorsByFilterQuery();
+  const [getDonors, { data }] = useLazyGetDonorsQuery();
 
   useEffect(() => {
     const isValidDivision = Division.includes(currentDivision as Division);
 
-    donorsByFilter({
+    getDonors({
       ...(currentGroup && { group: currentGroup as BloodGroup }),
       ...(currentName && { name: currentName }),
       ...(isValidDivision && {
@@ -33,6 +33,7 @@ const DonorSection = () => {
           district: currentDistrict as District,
         }),
       ...(page > 0 && { page }),
+      limit: 6,
     });
   }, [
     currentGroup,
@@ -40,30 +41,39 @@ const DonorSection = () => {
     currentDivision,
     currentDistrict,
     page,
-    donorsByFilter,
+    getDonors,
   ]);
 
-  const donors = data?.data.donors;
-  const totalPage = data?.data?.totalPage ?? 1;
+  const donorData = data?.data;
+  const donors = donorData?.donors;
+  const totalPages = donorData?.totalPage ?? 1;
+  const currentPage = donorData?.currentPage ?? 1;
+  const totalItems = donorData?.totalItems ?? 1;
 
+  console.log(data);
   return (
     <section className="app-container">
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
         {donors?.map((item) => (
           <DonorCard
-            id={item.id}
+            id={item.userId}
             key={item.id}
             name={item.name}
             division={item.division ?? ""}
-            district={item.division ?? ""}
             bloodGroup={item.bloodGroup}
+            district={item.district ?? ""}
             lastDonation={item.lastDonationDate ?? ""}
             available={item.isAvailable}
+            avatar={item.avatar}
           />
         ))}
       </div>
 
-      <Pagination total={totalPage} />
+      <Pagination
+        totalPages={totalPages}
+        currentPage={currentPage}
+        totalItems={totalItems}
+      />
     </section>
   );
 };

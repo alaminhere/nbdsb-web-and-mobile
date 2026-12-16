@@ -9,11 +9,11 @@ import { BLOOD_GROUP_LABEL } from "@/types/index.types";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import Input from "../ui/input";
 import { DISTRICTS_BY_DIVISION, Division } from "@/constants/locations";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+
+const FILTER_KEYS = ["group", "division", "district", "name", "page"];
 
 const FindDonorFilter = () => {
-  const [name, setName] = useState("");
-
   const pathName = usePathname();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -21,6 +21,9 @@ const FindDonorFilter = () => {
   const currentDivision = searchParams.get("division")?.toLocaleLowerCase();
   const currentDistrict = searchParams.get("district")?.toLocaleLowerCase();
   const currentName = searchParams.get("name")?.toLocaleLowerCase();
+
+  const [name, setName] = useState(searchParams.get("name") ?? "");
+  const skipDebounce = useRef(false);
 
   const district =
     currentDivision && DISTRICTS_BY_DIVISION[currentDivision as Division];
@@ -44,24 +47,32 @@ const FindDonorFilter = () => {
     router.push(query ? `${pathName}?${query}` : pathName);
   };
 
+  const handleClear = () => {
+    const params = new URLSearchParams(searchParams.toString());
+    FILTER_KEYS.forEach((key) => params.delete(key));
+
+    if (name) {
+      skipDebounce.current = true;
+      setName("");
+    }
+
+    const query = params.toString();
+    router.push(query ? `${pathName}?${query}` : pathName);
+  };
+
   useEffect(() => {
+    if (skipDebounce.current) {
+      skipDebounce.current = false;
+      return;
+    }
+    if (name.trim().toLowerCase() === (currentName ?? "")) return;
+
     const t = setTimeout(() => {
       handleFilter("name", name);
     }, 300);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [name]);
-
-  console.log(
-    "............currentGroup",
-    currentGroup,
-    "........... currentDivision",
-    currentDivision,
-    "............currentDistrict",
-    currentDistrict,
-    "............currentName",
-    currentName,
-  );
 
   return (
     <Card className="hover:bg-surface! space-y-3">
@@ -91,6 +102,7 @@ const FindDonorFilter = () => {
         <Input
           placeholder="Search by name"
           label="donor name"
+          value={name}
           onChange={(e) => setName(e.target.value.toString())}
         />
 
@@ -98,7 +110,7 @@ const FindDonorFilter = () => {
           label="Division"
           onChange={(e) => handleFilter("division", e.target.value.toString())}
           className="capitalize"
-          defaultValue={currentDivision && currentDivision}
+          value={currentDivision ?? ""}
         >
           <option value="">Select Division</option>
           {Division &&
@@ -113,19 +125,28 @@ const FindDonorFilter = () => {
           label="district"
           onChange={(e) => handleFilter("district", e.target.value.toString())}
           className="capitalize"
+          value={currentDistrict ?? ""}
         >
           {district ? (
-            district.map((item, index) => (
-              <option key={index} value={item}>
-                {item}
-              </option>
-            ))
+            <>
+              <option value="">Select District</option>
+              {district.map((item, index) => (
+                <option key={index} value={item}>
+                  {item}
+                </option>
+              ))}
+            </>
           ) : (
             <option value="">Please select a Division first</option>
           )}
         </Select>
         <div className="mb-1 grid grid-cols-2 gap-3">
-          <Button variant="secondary" className="w-full py-2.75 lg:mb-0">
+          <Button
+            type="button"
+            variant="secondary"
+            className="w-full py-2.75 lg:mb-0"
+            onClick={handleClear}
+          >
             Clear filter
           </Button>
           <Button className="w-full py-2.75 lg:mb-0">Search</Button>

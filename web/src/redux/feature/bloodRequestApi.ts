@@ -132,6 +132,24 @@ const bloodRequestApi = baseApi.injectEndpoints({
 
       providesTags: ["MyBloodRequests"],
     }),
+
+    getUserBloodRequests: builder.query<
+      BloodFilterRes,
+      MyBloodRequestsQuery & { userId: string }
+    >({
+      query: ({ userId, page, limit }) => {
+        const params = new URLSearchParams();
+
+        if (page) params.set("page", page.toString());
+        if (limit) params.set("limit", limit.toString());
+
+        return {
+          url: `/blood-requests/user/${userId}?${params.toString()}`,
+          method: "GET",
+        };
+      },
+      providesTags: ["BloodRequestList"],
+    }),
   }),
   overrideExisting: false,
 });
@@ -144,6 +162,7 @@ export const {
   useUpdateBloodRequestMutation,
   useDeleteBloodRequestMutation,
   useGetMyBloodRequestsQuery,
+  useGetUserBloodRequestsQuery,
 } = bloodRequestApi;
 
 export default bloodRequestApi;

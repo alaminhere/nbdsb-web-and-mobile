@@ -1,12 +1,11 @@
 "use client";
 
 import clsx from "clsx";
-import DonorAvatar from "./DonorAvatar";
-import Card from "../ui/card";
-import formatDate from "@/helpers/formatDate";
-import Button from "../ui/button";
-import { MessagesCircle, User } from "lucide-react";
 import Link from "next/link";
+import UserAvatar from "./UserAvatar";
+import formatDate from "@/helpers/formatDate";
+import { ArrowRight, MessageCircle } from "lucide-react";
+import { BLOOD_GROUP_LABEL, BloodGroup, ImageAsset } from "@/types/index.types";
 
 interface DonorCardProps {
   id: string;
@@ -17,6 +16,7 @@ interface DonorCardProps {
   lastDonation: string;
   available: boolean;
   className?: string;
+  avatar: ImageAsset | null;
 }
 
 const DonorCard = ({
@@ -28,55 +28,84 @@ const DonorCard = ({
   lastDonation,
   available,
   className,
+  avatar,
 }: DonorCardProps) => {
   const handleSendMessage = (userId: string) => {
     console.log(userId);
   };
-  return (
-    <Card className={clsx(className)}>
-      <DonorAvatar
-        name={name}
-        division={division}
-        district={district}
-        bloodGroup={bloodGroup}
-      />
 
-      <div className="border-border my-4 flex items-center justify-between border-y py-3">
-        <div>
-          <p className="p12">Last donation</p>
-          <p className="text-text-primary mt-1 font-medium">
-            {formatDate(lastDonation)}
+  return (
+    <div
+      className={clsx(
+        "border-border bg-surface rounded-2xl border p-5",
+        className,
+      )}
+    >
+      {/* header */}
+      <div className="flex items-center gap-3">
+        <UserAvatar name={name} avatar={avatar} size={46} />
+
+        <div className="min-w-0 flex-1">
+          <h4 className="line-clamp-1">{name}</h4>
+          <p className="p12 mt-0.5 line-clamp-1">
+            {division} · {district}
           </p>
         </div>
-
-        <span
-          className={clsx(
-            "flex items-center gap-1.5 text-[13px] font-bold",
-            available ? "text-success" : "text-warning",
-          )}
-        >
-          <span className="size-1.5 rounded-full bg-current" />
-          {available ? "Available" : "Unavailable"}
-        </span>
       </div>
 
-      <div className="grid grid-cols-2 gap-2.5">
-        <Link href={`/donor/${id}`}>
-          <Button variant="secondary" size="sm" className=" ">
-            <User size={17} className="text-current" /> View Profile
-          </Button>
-        </Link>
+      {/* details */}
+      <dl className="divide-border border-border mt-4 divide-y border-y text-sm">
+        <div className="flex items-center justify-between gap-3 py-2.5">
+          <dt className="text-text-muted">Blood group</dt>
+          <dd className="text-error font-bold uppercase">
+            {BLOOD_GROUP_LABEL[bloodGroup as BloodGroup]}
+          </dd>
+        </div>
 
-        <Button
+        <div className="flex items-center justify-between gap-3 py-2.5">
+          <dt className="text-text-muted">Last donation</dt>
+          <dd className="text-text-primary font-medium">
+            {formatDate(lastDonation)}
+          </dd>
+        </div>
+
+        <div className="flex items-center justify-between gap-3 py-2.5">
+          <dt className="text-text-muted">Status</dt>
+          <dd
+            className={clsx(
+              "flex items-center gap-1.5 text-[13px] font-bold",
+              available ? "text-success" : "text-warning",
+            )}
+          >
+            <span className="size-1.5 rounded-full bg-current" />
+            {available ? "Available" : "Unavailable"}
+          </dd>
+        </div>
+      </dl>
+
+      {/* actions */}
+      <div className="mt-4 flex items-center justify-between gap-3">
+        <button
+          type="button"
           onClick={() => handleSendMessage(id)}
-          variant="secondary"
-          size="sm"
+          className="text-text-muted hover:text-text-primary flex cursor-pointer items-center gap-1.5 text-sm transition-colors duration-200"
         >
-          <MessagesCircle size={17} className="text-current" />
+          <MessageCircle size={16} />
           Send message
-        </Button>
+        </button>
+
+        <Link
+          href={`/donors/${id}`}
+          className="text-text-primary group flex items-center gap-1.5 text-sm font-medium"
+        >
+          View profile
+          <ArrowRight
+            size={16}
+            className="text-primary transition-transform duration-200 group-hover:translate-x-0.5"
+          />
+        </Link>
       </div>
-    </Card>
+    </div>
   );
 };
 
