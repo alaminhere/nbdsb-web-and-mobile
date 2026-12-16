@@ -7,16 +7,21 @@ export const paginationSchema = z.object({
   limit: z.coerce.number().int().min(1).max(50).optional().default(10),
 });
 
-export const bloodGroupSchema = z.enum([
-  'A_POS',
-  'A_NEG',
-  'B_POS',
-  'B_NEG',
-  'O_POS',
-  'O_NEG',
-  'AB_POS',
-  'AB_NEG',
-]);
+export const bloodGroupSchema = z
+  .string()
+  .transform(value => value.toUpperCase())
+  .pipe(
+    z.enum([
+      'A_POS',
+      'A_NEG',
+      'B_POS',
+      'B_NEG',
+      'O_POS',
+      'O_NEG',
+      'AB_POS',
+      'AB_NEG',
+    ]),
+  );
 
 export const genderSchema = z.enum(['male', 'female', 'other']);
 export const urgencySchema = z.enum(['normal', 'urgent', 'critical']);

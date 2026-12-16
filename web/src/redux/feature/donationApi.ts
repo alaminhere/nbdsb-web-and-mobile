@@ -142,12 +142,13 @@ const donationApi = baseApi.injectEndpoints({
 
 export const {
   useGetDonationsQuery,
+  useLazyGetDonationsQuery,
   useGetDonationByIdQuery,
   useCreateDonationMutation,
   useUpdateDonationMutation,
   useDeleteDonationMutation,
   useGetMyDonationsQuery,
-  useGetDonationsByUserIdQuery
+  useGetDonationsByUserIdQuery,
 } = donationApi;
 
 export default donationApi;

@@ -40,9 +40,9 @@ const campaignApi = baseApi.injectEndpoints({
     /*-----------------------------------------*
      * Get Campaign By ID
      *-----------------------------------------*/
-    getCampaignById: builder.query<CampaignByIdApiRes, CampaignByIdApiQry>({
-      query: ({ id }) => ({
-        url: `/campaigns/${id}`,
+    getCampaignBySlug: builder.query<CampaignByIdApiRes, CampaignByIdApiQry>({
+      query: ({ slug }) => ({
+        url: `/campaigns/${slug}`,
         method: "GET",
       }),
       providesTags: ["Campaign"],
@@ -50,6 +50,10 @@ const campaignApi = baseApi.injectEndpoints({
   }),
 });
 
-export const { useGetCampaignsQuery, useGetCampaignByIdQuery } = campaignApi;
+export const {
+  useGetCampaignsQuery,
+  useLazyGetCampaignsQuery,
+  useGetCampaignBySlugQuery,
+} = campaignApi;
 
 export default campaignApi;

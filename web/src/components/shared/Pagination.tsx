@@ -38,7 +38,7 @@ const Pagination = ({
   };
 
   const goTo = (page: number) => {
-    router.push(`${pathname}?${query(queryName, page)}`);
+    router.push(`${pathname}?${query(queryName, page)}`, { scroll: false });
   };
 
   const current = Number(currentPage);

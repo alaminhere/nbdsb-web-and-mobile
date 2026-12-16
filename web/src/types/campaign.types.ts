@@ -31,7 +31,7 @@ export type CampaignByIdApiRes = ApiRes<{
 }>;
 
 export type CampaignByIdApiQry = {
-  id: string;
+  slug: string;
 };
 
 export type CreateCampaignReq = {

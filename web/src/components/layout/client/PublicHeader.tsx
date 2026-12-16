@@ -23,7 +23,7 @@ const MenuItems = [
     href: "/campaigns",
   },
   {
-    label: "Activates",
+    label: "Donations",
     href: "/blood-donations",
   },
   {
