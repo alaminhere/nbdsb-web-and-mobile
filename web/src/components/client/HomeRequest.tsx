@@ -14,19 +14,7 @@ const HomeRequest = () => {
       </div>
       <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
         {request?.map((item, index) => {
-          return (
-            <RequestCard
-              key={index}
-              bloodGroup={item.bloodGroup}
-              hospitalName={item.hospitalName}
-              neededDate={item.neededDate}
-              unitsNeeded={item.unitsNeeded}
-              patientName={item.patientName}
-              urgency={item.urgency}
-              status={item.status}
-              id={item.id}
-            />
-          );
+          return <RequestCard key={index} {...item} />;
         })}
       </div>
     </section>

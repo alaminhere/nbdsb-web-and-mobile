@@ -10,11 +10,14 @@ import Button from "../ui/button";
 import Link from "next/link";
 import BloodHeart from "../ui/BloodHeart";
 import formatDate from "@/helpers/formatDate";
-import { MapPinIcon, CalendarDays, Droplets } from "lucide-react";
+import { MapPinIcon, CalendarDays, Droplets, Building2 } from "lucide-react";
+import { District, Division } from "@/constants/locations";
 
 interface RequestCardProps {
   id: string;
   bloodGroup: BloodGroup;
+  division: Division | null;
+  district: District | null;
   urgency: Urgency;
   status: RequestStatus;
   patientName: string;
@@ -28,12 +31,16 @@ const RequestCard = ({
   id,
   bloodGroup,
   urgency,
+  division,
+  district,
   patientName,
   hospitalName,
   unitsNeeded,
   neededDate,
   status,
 }: RequestCardProps) => {
+  const location = [district, division].filter(Boolean).join(", ");
+
   return (
     <Card>
       <div className="group flex flex-col">
@@ -61,13 +68,25 @@ const RequestCard = ({
         <div className="border-border mt-5 border-y">
           <div className="flex items-start justify-between gap-4 py-3 text-sm">
             <span className="text-text-muted flex shrink-0 items-center gap-1.5">
-              <MapPinIcon size={14} />
+              <Building2 size={14} />
               Hospital
             </span>
             <span className="text-text-primary text-right font-semibold">
               {hospitalName}
             </span>
           </div>
+
+          {location && (
+            <div className="border-border flex items-start justify-between gap-4 border-t py-3 text-sm">
+              <span className="text-text-muted flex shrink-0 items-center gap-1.5">
+                <MapPinIcon size={14} />
+                Location
+              </span>
+              <span className="text-text-primary text-right font-semibold capitalize">
+                {location}
+              </span>
+            </div>
+          )}
 
           <div className="border-border flex items-center justify-between gap-4 border-t py-3 text-sm">
             <span className="text-text-muted flex shrink-0 items-center gap-1.5">

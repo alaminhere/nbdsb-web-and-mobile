@@ -32,6 +32,7 @@ const DonorCard = ({
 }: DonorCardProps) => {
   const handleSendMessage = (userId: string) => {
     console.log(userId);
+    // TODO:
   };
 
   return (

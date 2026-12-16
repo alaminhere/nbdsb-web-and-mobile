@@ -13,8 +13,8 @@ type BloodRequestBase = {
   bloodGroup: BloodGroup;
   unitsNeeded: number;
   hospitalName: string;
-  division: string | null;
-  district: string | null;
+  division: Division | null;
+  district: District | null;
   urgency: Urgency;
   neededDate: string | null;
 };

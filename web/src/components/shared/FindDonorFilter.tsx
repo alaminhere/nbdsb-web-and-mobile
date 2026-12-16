@@ -140,7 +140,7 @@ const FindDonorFilter = () => {
             <option value="">Please select a Division first</option>
           )}
         </Select>
-        <div className="mb-1 grid grid-cols-2 gap-3">
+        <div className="mb-1">
           <Button
             type="button"
             variant="secondary"
@@ -149,7 +149,6 @@ const FindDonorFilter = () => {
           >
             Clear filter
           </Button>
-          <Button className="w-full py-2.75 lg:mb-0">Search</Button>
         </div>
       </div>
     </Card>

@@ -1,13 +1,15 @@
 import clsx from "clsx";
 
 const variantClass: VariantClass = {
-  completed: "text-success bg-success-bg",
+  approved: "bg-success-bg text-success",
+  completed: "bg-info-bg text-info",
   normal: "text-text-primary bg-text-primary/10",
   urgent: "text-warning bg-warning-bg",
   critical: "text-danger bg-danger-bg",
 };
 
-interface VariantClass {
+export interface VariantClass {
+  approved: string;
   completed: string;
   normal: string;
   urgent: string;

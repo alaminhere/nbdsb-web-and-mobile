@@ -1,7 +1,7 @@
 import {
   BloodFilterQry,
   BloodFilterRes,
-  BloodRequestById,
+  BloodReqByIdApiRes, 
   cancelMyBloodRequestReq,
   CreateBloodReq,
   MyBloodRequestsQuery,
@@ -54,7 +54,7 @@ const bloodRequestApi = baseApi.injectEndpoints({
      * Get Blood Request By ID
      *-----------------------------------------*/
 
-    getBloodRequestById: builder.query<BloodRequestById, { id: string }>({
+    getBloodRequestById: builder.query<BloodReqByIdApiRes, { id: string }>({
       query: ({ id }) => ({
         url: `/blood-requests/${id}`,
         method: "GET",
@@ -156,6 +156,7 @@ const bloodRequestApi = baseApi.injectEndpoints({
 
 export const {
   useGetBloodRequestsQuery,
+  useLazyGetBloodRequestsQuery,
   useGetBloodRequestByIdQuery,
   useCreateBloodRequestMutation,
   useCancelMyBloodRequestMutation,
