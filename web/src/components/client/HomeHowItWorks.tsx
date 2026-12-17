@@ -3,24 +3,24 @@ import SectionLabel from "@/components/shared/SectionLabel";
 const steps = [
   {
     number: "01",
-    title: "Post a request",
+    title: "Find what you need",
     description:
-      "Fill in the patient's name, hospital, blood group, units needed and the deadline. A moderator verifies every request within the hour, so donors can respond with confidence.",
-    points: ["Patient details", "Hospital and blood group", "Deadline"],
+      "Explore the platform to find blood donors, discover community activities, or learn how you can help someone in need.",
+    points: ["Explore the platform", "Find relevant information"],
   },
   {
     number: "02",
-    title: "Donors respond",
+    title: "Connect with the community",
     description:
-      "Matching donors nearby are notified about your request. They can message you directly from the inbox, so you can agree on the time and place together.",
-    points: ["Nearby donors notified", "Direct inbox messages"],
+      "Create an account, share your needs, or connect with voluntary blood donors and other members of the community.",
+    points: ["Create your profile", "Connect with others"],
   },
   {
     number: "03",
-    title: "Donate and share",
+    title: "Make a difference",
     description:
-      "Once the donation is done, confirm it and it is logged to your history. You can also share it on the community feed to inspire others to donate.",
-    points: ["Saved to your history", "Shared on the community feed"],
+      "Take action by donating blood, responding to requests, or participating in community activities. Every effort counts.",
+    points: ["Help someone in need", "Support the community"],
   },
 ];
 

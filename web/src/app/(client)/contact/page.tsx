@@ -48,7 +48,7 @@ const ContactPage = () => {
   return (
     <>
       <section
-        className="border-border relative overflow-hidden border-b"
+        className="border-border/35 relative overflow-hidden border-b"
         style={{
           background: `
             radial-gradient(
@@ -64,7 +64,7 @@ const ContactPage = () => {
           <div className="">
             <SectionLabel>Contact us</SectionLabel>
             <h1 className="">Get in Touch.</h1>
-            <p className="mt-2 w-full max-w-135 text-sm md:text-base">
+            <p className="mt-3 w-full max-w-175 text-base md:text-lg">
               Have questions about donating blood, requesting help, or using
               Nobojagoron? We’re here to help and guide you every step of the
               way.
