@@ -10,6 +10,7 @@
     "docker:clean": "docker compose stop web && docker run --rm -v nbdsb_application_web_next:/cache alpine sh -c 'find /cache -mindepth 1 -delete' && docker compose up -d web"
   },
   "dependencies": {
+    "@react-oauth/google": "^0.13.5",
     "@reduxjs/toolkit": "^2.16.0",
     "cloudinary": "^2.11.0",
     "clsx": "^2.1.1",

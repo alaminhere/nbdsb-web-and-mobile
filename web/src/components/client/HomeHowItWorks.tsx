@@ -28,30 +28,30 @@ const HowItWorks = () => {
   return (
     <section className="bg-secondary-bg">
       <div className="app-container">
-        <div className="grid grid-cols-1 gap-10 lg:grid-cols-[1fr_1.5fr] lg:gap-16">
-          <div className="lg:sticky lg:top-24 lg:self-start">
-            <SectionLabel>How it works</SectionLabel>
-            <h2>From request to donation in three steps</h2>
-          </div>
-
-          <ol>
-            {steps.map((step) => (
-              <li key={step.number} className="group flex gap-4 md:gap-5">
-                <div className="flex flex-col items-center">
-                  <span className="bg-primary/10 text-primary flex size-11 shrink-0 items-center justify-center rounded-xl text-sm font-bold">
-                    {step.number}
-                  </span>
-                  <span className="bg-border my-2 w-px flex-1 group-last:hidden" />
-                </div>
-
-                <div className="pb-8 group-last:pb-0">
-                  <h4 className="pt-2">{step.title}</h4>
-                  <p className="mt-2">{step.description}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
+        <div className="mb-8 max-w-md md:mb-12">
+          <SectionLabel>How it works</SectionLabel>
+          <h2>From request to donation in three steps</h2>
         </div>
+
+        <ol className="grid grid-cols-1 gap-8 md:grid-cols-3 md:gap-8">
+          {steps.map((step) => (
+            <li
+              key={step.number}
+              className="border-border relative border-t pt-5 md:pt-6"
+            >
+              <span className="bg-primary absolute -top-px left-0 h-px w-9" />
+
+              <p className="text-text-muted text-[11px] font-medium tracking-[0.14em] tabular-nums">
+                {step.number}
+              </p>
+
+              <h4 className="mt-3 text-xl">{step.title}</h4>
+              <p className="mt-3">{step.description}</p>
+
+              <p className="p12 mt-4">{step.points.join(" · ")}</p>
+            </li>
+          ))}
+        </ol>
       </div>
     </section>
   );

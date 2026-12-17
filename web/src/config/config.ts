@@ -9,8 +9,7 @@ const config = {
     publicCloudName: process.env.NEXT_PUBLIC_CLOUD_NAME ?? "",
   },
   google: {
-    webClientId: process.env.WEB_CLIENT_ID ?? "",
-    androidClientId: process.env.ANDROID_CLIENT_ID ?? "",
+    webClientId: process.env.NEXT_PUBLIC_WEB_CLIENT_ID ?? "",
   },
   firebase: {
     firebaseServiceAccount: process.env.FIREBASE_SERVICE_ACCOUNT ?? "",

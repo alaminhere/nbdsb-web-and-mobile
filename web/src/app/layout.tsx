@@ -3,6 +3,7 @@ import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import AppProviders from "@/providers/AppProvider";
 import ReduxProvider from "@/providers/ReduxProvider";
+import GoogleProvider from "@/providers/GoogleAuthProvider";
 
 const inter = Inter({
   variable: "--font-Inter",
@@ -29,7 +30,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="flex min-h-full flex-col">
         <ReduxProvider>
-          <AppProviders>{children}</AppProviders>
+          <AppProviders>
+            <GoogleProvider>{children}</GoogleProvider>
+          </AppProviders>
         </ReduxProvider>
       </body>
     </html>
