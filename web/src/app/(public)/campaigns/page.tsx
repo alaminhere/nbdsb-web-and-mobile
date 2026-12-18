@@ -1,5 +1,5 @@
-import CampaignHero from "@/components/client/CampaignHero";
-import CampaignSection from "@/components/client/CampaignSection";
+import CampaignHero from "@/components/public/CampaignHero";
+import CampaignSection from "@/components/public/CampaignSection";
 import ActivityDetails from "@/components/shared/ActivityDetails";
 import Loading from "@/components/shared/Loading";
 import { Suspense } from "react";

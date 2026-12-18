@@ -1,5 +1,5 @@
-import DonationHero from "@/components/client/DonationHero";
-import DonationSection from "@/components/client/DonationSection";
+import DonationHero from "@/components/public/DonationHero";
+import DonationSection from "@/components/public/DonationSection";
 import Loading from "@/components/shared/Loading";
 import { Suspense } from "react";
 

@@ -3,7 +3,7 @@ import Image from "next/image";
 import { Mail, Phone, MapPin } from "lucide-react";
 import SectionLabel from "@/components/shared/SectionLabel";
 import ContactForm from "@/components/form/ContactForm";
-import HowItWorks from "@/components/client/HomeHowItWorks";
+import HowItWorks from "@/components/public/HomeHowItWorks";
 
 export const metadata: Metadata = {
   title: "Contact us | Nobojagoron",

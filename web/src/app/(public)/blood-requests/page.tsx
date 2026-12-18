@@ -1,5 +1,5 @@
-import BloodRequestSection from "@/components/client/BloodRequestSection";
-import RequestHero from "@/components/client/RequestHero";
+import BloodRequestSection from "@/components/public/BloodRequestSection";
+import RequestHero from "@/components/public/RequestHero";
 import Loading from "@/components/shared/Loading";
 import React, { Suspense } from "react";
 

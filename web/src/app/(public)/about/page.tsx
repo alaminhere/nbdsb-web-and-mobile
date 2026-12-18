@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import SectionLabel from "@/components/shared/SectionLabel";
-import DonorCTA from "@/components/client/HomeDonorCTA";
+import DonorCTA from "@/components/public/HomeDonorCTA";
 
 export const metadata: Metadata = {
   title: "About us | Nobojagoron",
