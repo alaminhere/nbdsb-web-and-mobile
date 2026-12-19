@@ -148,6 +148,7 @@ export const {
   useUpdateDonationMutation,
   useDeleteDonationMutation,
   useGetMyDonationsQuery,
+  useLazyGetMyDonationsQuery,
   useGetDonationsByUserIdQuery,
 } = donationApi;
 

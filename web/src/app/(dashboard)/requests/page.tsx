@@ -1,4 +1,4 @@
-import BloodRequestSection from "@/components/shared/dashboard/MyBloodRequestSection";
+import BloodRequestSection from "@/components/shared/dashboard/DashboardBloodRequestSection";
 import BloodRequestFilter from "@/components/shared/FindBloodRequestFilter";
 import Loading from "@/components/shared/Loading";
 import SectionBar from "@/components/shared/dashboard/sectionBar";

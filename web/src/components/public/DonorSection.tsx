@@ -50,7 +50,7 @@ const DonorSection = () => {
   const currentPage = donorData?.currentPage ?? 1;
   const totalItems = donorData?.totalItems ?? 1;
 
- 
+
   return (
     <section className="app-container">
       <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">

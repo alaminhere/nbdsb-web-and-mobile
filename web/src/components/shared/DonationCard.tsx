@@ -7,36 +7,17 @@ import clsx from "clsx";
 import { ArrowRight, Droplets } from "lucide-react";
 import UserAvatar from "@/components/shared/UserAvatar";
 import formatDate from "@/helpers/formatDate";
-import { ImageAsset } from "@/types/index.types";
+import { Donation } from "@/types/bloodDonation.types";
 
-interface DonationDonor {
-  id: string;
-  name: string;
-  avatar: ImageAsset | null;
-}
-
-interface DonationCardProps {
-  id: string;
-  donationDate: string;
-  units: number;
-  place: string | null;
-  note?: string | null;
-  coverImage?: ImageAsset | null;
-  donor?: DonationDonor | null;
+type DonationCardProps = {
+  item: Donation;
   showDonor?: boolean;
   className?: string;
-}
+};
 
-const DonationCard = ({
-  donationDate,
-  units,
-  place,
-  note,
-  coverImage,
-  donor,
-  showDonor = true,
-  className,
-}: DonationCardProps) => {
+const DonationCard = ({ item, showDonor, className }: DonationCardProps) => {
+  const { donationDate, units, place, note, coverImage, donor, donationCount } =
+    item;
   const [coverFailed, setCoverFailed] = useState(false);
   const showCover = Boolean(coverImage?.url) && !coverFailed;
   const showDonorInfo = showDonor && Boolean(donor);
@@ -77,27 +58,14 @@ const DonationCard = ({
 
       <div className="p-4">
         {/* header */}
-        {showDonorInfo ? (
-          <div className="flex min-w-0 items-center gap-2.5">
-            <UserAvatar name={donor!.name} avatar={donor!.avatar} size={40} />
 
-            <div className="min-w-0">
-              <h4 className="line-clamp-1 text-[15px]">{donor!.name}</h4>
-              <p className="p12 mt-0.5 line-clamp-1">{dateAndPlace}</p>
-            </div>
+        <div className="flex min-w-0 items-center gap-2.5">
+          <UserAvatar name={donor!.name} avatar={donor!.avatar} size={40} />
+          <div className="min-w-0">
+            <h4 className="line-clamp-1 text-[15px]">{donor!.name}</h4>
+            <p className="p12 mt-0.5 line-clamp-1">{dateAndPlace}</p>
           </div>
-        ) : (
-          <div className="flex min-w-0 items-center gap-2.5">
-            <span className="bg-primary/10 text-primary flex size-10 shrink-0 items-center justify-center rounded-full">
-              <Droplets size={20} />
-            </span>
-
-            <div className="min-w-0">
-              <h4 className="text-[15px]">Blood donation</h4>
-              <p className="p12 mt-0.5 line-clamp-1">{dateAndPlace}</p>
-            </div>
-          </div>
-        )}
+        </div>
 
         {/* note */}
         {note && <p className="mt-3 line-clamp-2">{note}</p>}
@@ -105,7 +73,10 @@ const DonationCard = ({
         {/* footer */}
         {showDonorInfo && (
           <div className="border-border mt-3 flex items-center justify-between gap-3 border-t pt-3">
-            <p className="p12">Shared by the donor</p>
+            <div className="p12 flex items-center justify-start gap-2">
+              <Droplets size={18} className="text-primary" />{" "}
+              <span>{donationCount} donation so far</span>
+            </div>
 
             <Link
               href={`/donors/${donor!.id}`}
