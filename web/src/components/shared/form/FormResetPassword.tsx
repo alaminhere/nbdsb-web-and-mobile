@@ -5,8 +5,8 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { useRouter } from "next/navigation";
 
-import Input from "../ui/input";
-import Button from "../ui/button";
+import Input from "../../ui/input";
+import Button from "../../ui/button";
 
 import handleAlert from "@/helpers/handleAlert";
 import getApiErrorMessage from "@/helpers/getApiErrorMessage";

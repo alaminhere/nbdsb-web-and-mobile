@@ -6,7 +6,7 @@ import baseApi from "@/redux/feature/baseApi";
 import { socketTagMap } from "./socketTagMap";
 import { socket } from "@/socket/socket";
 import { resubscribeAll } from "@/socket/rooms";
-import { clearLocalSession } from "@/socket/session";
+import { clearLocalSession, isManualLogoutInProgress } from "@/socket/session";
 
 type Props = {
   children: ReactNode;
@@ -44,6 +44,7 @@ const SocketProvider = ({ children, enabled, onSignedOut }: Props) => {
     });
 
     const handleSignedOut = () => {
+      if (isManualLogoutInProgress()) return;
       clearLocalSession(dispatch);
       signedOutRef.current();
     };

@@ -1,4 +1,4 @@
-import FormResetPassword from "@/components/form/FormResetPassword";
+import FormResetPassword from "@/components/shared/form/FormResetPassword";
 import Showcase from "@/components/shared/Showcase";
 import { ChevronLeft } from "lucide-react";
 import Link from "next/link";

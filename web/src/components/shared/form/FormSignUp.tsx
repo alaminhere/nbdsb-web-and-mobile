@@ -8,7 +8,7 @@ import { useRouter } from "next/navigation";
 import Button from "@/components/ui/button";
 import Input from "@/components/ui/input";
 
-import Checkbox from "../ui/Checkbox";
+import Checkbox from "../../ui/Checkbox";
 import handleAlert from "@/helpers/handleAlert";
 import getApiErrorMessage from "@/helpers/getApiErrorMessage";
 import { Eye, EyeOff } from "lucide-react";

@@ -5,7 +5,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { useRouter } from "next/navigation";
 
-import Checkbox from "../ui/Checkbox";
+import Checkbox from "../../ui/Checkbox";
 import Input from "@/components/ui/input";
 import Button from "@/components/ui/button";
 

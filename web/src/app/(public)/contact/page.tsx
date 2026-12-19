@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { Mail, Phone, MapPin } from "lucide-react";
 import SectionLabel from "@/components/shared/SectionLabel";
-import ContactForm from "@/components/form/ContactForm";
+import ContactForm from "@/components/shared/form/ContactForm";
 import HowItWorks from "@/components/public/HomeHowItWorks";
 
 export const metadata: Metadata = {

@@ -1,7 +1,7 @@
 import Showcase from "@/components/shared/Showcase";
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
-import FormForgotPassword from "@/components/form/FormForgotPassword";
+import FormForgotPassword from "@/components/shared/form/FormForgotPassword";
 
 const SignUpPage = () => {
   return (

@@ -3,7 +3,7 @@
 import { Send } from "lucide-react";
 import Button from "@/components/ui/button";
 import Input from "@/components/ui/input";
-import Textarea from "../ui/textarea";
+import Textarea from "../../ui/textarea";
 import { useForm } from "react-hook-form";
 import { useSendContactEmailMutation } from "@/redux/feature/contactApi";
 import getApiErrorMessage from "@/helpers/getApiErrorMessage";

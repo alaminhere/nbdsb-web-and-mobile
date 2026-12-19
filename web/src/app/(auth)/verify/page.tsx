@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Showcase from "@/components/shared/Showcase";
-import FromVerification from "@/components/form/FromVerification";
+import FromVerification from "@/components/shared/form/FromVerification";
 import { ChevronLeft } from "lucide-react";
 
 const SignUpPage = () => {

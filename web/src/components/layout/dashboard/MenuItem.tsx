@@ -24,8 +24,8 @@ const MenuItem = ({
       onClick={onClick}
       aria-current={active ? "page" : undefined}
       className={clsx(
-        "group relative flex w-full cursor-pointer items-center gap-2.5 rounded-md px-3 py-3 text-left text-sm font-normal",
-        "transition-colors duration-150",
+        "group relative flex w-full cursor-pointer items-center gap-2.5 px-3 py-3 text-left text-sm font-normal",
+        "hover:bg-surface-hover transition-colors duration-150 hover:border-l",
         active
           ? "bg-surface-hover text-text-primary border-primary border-l"
           : danger

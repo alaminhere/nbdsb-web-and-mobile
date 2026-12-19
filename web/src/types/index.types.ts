@@ -45,3 +45,35 @@ export type ApiRes<T = unknown> = {
   success: boolean;
   data?: T;
 };
+
+export interface RequestStatusStyleProps {
+  approved?: string;
+  completed?: string;
+  normal?: string;
+  urgent: string;
+  critical?: string;
+
+  pending?: string;
+  rejected?: string;
+  cancelled?: string;
+}
+export const Request_Status_Style: RequestStatusStyleProps = {
+  approved: "bg-success-bg text-success",
+  completed: "bg-info-bg text-info",
+  normal: "text-text-primary bg-text-primary/10",
+  urgent: "text-warning bg-warning-bg",
+  critical: "text-danger bg-danger-bg",
+
+  pending: "bg-warning-bg text-warning",
+  rejected: "bg-danger-bg text-danger",
+  cancelled: "bg-danger-bg text-danger",
+};
+
+export const URGENCY_OPTIONS: Urgency[] = ["critical", "urgent", "normal"];
+export const STATUS_OPTIONS: RequestStatus[] = [
+  "pending",
+  "approved",
+  "rejected",
+  "completed",
+  "cancelled",
+];

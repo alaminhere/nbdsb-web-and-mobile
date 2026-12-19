@@ -86,10 +86,16 @@ export type UpdateBloodReq = {
   id: string;
 } & Partial<CreateBloodReq>;
 
-export type MyBloodRequestsQuery = {
-  page?: number;
-  limit?: number;
+export type MyBloodRequestsQuery = BloodFilterQry & {
+  status?: RequestStatus;
 };
+
+export type MyBloodRequestsApiRes = ApiRes<{
+  requests: BloodRequestById[];
+  totalPage: number;
+  totalItems: number;
+  currentPage: number;
+}>;
 
 export type BloodReqApprovalReq = {
   id: string;

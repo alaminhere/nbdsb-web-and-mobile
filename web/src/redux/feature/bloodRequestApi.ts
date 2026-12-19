@@ -1,9 +1,10 @@
 import {
   BloodFilterQry,
   BloodFilterRes,
-  BloodReqByIdApiRes, 
+  BloodReqByIdApiRes,
   cancelMyBloodRequestReq,
   CreateBloodReq,
+  MyBloodRequestsApiRes,
   MyBloodRequestsQuery,
   UpdateBloodReq,
 } from "@/types/bloodRequest.types";
@@ -115,9 +116,30 @@ const bloodRequestApi = baseApi.injectEndpoints({
      * Get My Blood Requests
      *-----------------------------------------*/
 
-    getMyBloodRequests: builder.query<BloodFilterRes, MyBloodRequestsQuery>({
-      query: ({ page, limit }) => {
+    getMyBloodRequests: builder.query<
+      MyBloodRequestsApiRes,
+      MyBloodRequestsQuery
+    >({
+      query: ({ urgency, group, division, district, page, limit, status }) => {
         const params = new URLSearchParams();
+        if (urgency) {
+          params.set("urgency", urgency);
+        }
+        if (status) {
+          params.set("status", status);
+        }
+        if (group) {
+          params.set("group", group);
+        }
+        if (division) {
+          params.set("division", division);
+        }
+        if (district) {
+          params.set("district", district);
+        }
+        if (district) {
+          params.set("district", district);
+        }
         if (page) {
           params.set("page", page.toString());
         }
@@ -162,8 +184,9 @@ export const {
   useCancelMyBloodRequestMutation,
   useUpdateBloodRequestMutation,
   useDeleteBloodRequestMutation,
-  useGetMyBloodRequestsQuery,
   useGetUserBloodRequestsQuery,
+  useGetMyBloodRequestsQuery,
+  useLazyGetMyBloodRequestsQuery,
 } = bloodRequestApi;
 
 export default bloodRequestApi;

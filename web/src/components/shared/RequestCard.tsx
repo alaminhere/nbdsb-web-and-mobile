@@ -5,7 +5,7 @@ import {
   Urgency,
 } from "@/types/index.types";
 import Card from "../ui/card";
-import RequestLabel from "./RequestLabel";
+import RequestStatusBadge from "./dashboard/RequestStatusBadge";
 import Button from "../ui/button";
 import Link from "next/link";
 import BloodHeart from "../ui/BloodHeart";
@@ -48,9 +48,9 @@ const RequestCard = ({
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             {status?.trim() === "completed" ? (
-              <RequestLabel label="completed" variant="completed" />
+              <RequestStatusBadge label="completed" variant="completed" />
             ) : (
-              <RequestLabel label={urgency} variant={urgency} />
+              <RequestStatusBadge label={urgency} variant={urgency} />
             )}
 
             <p className="text-text-muted mt-4 text-xs">Patient</p>

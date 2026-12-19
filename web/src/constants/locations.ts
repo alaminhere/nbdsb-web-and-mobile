@@ -93,3 +93,9 @@ export const isValidDistrict = (
 
   return districts.includes(district as District);
 };
+
+export const divisionByDistrict = (selectedDivision: Division | null) => {
+  if (!selectedDivision) return [];
+  const key = selectedDivision.toLowerCase() as Division;
+  return DISTRICTS_BY_DIVISION[key] ?? [];
+};

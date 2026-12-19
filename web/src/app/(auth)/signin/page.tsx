@@ -1,4 +1,4 @@
-import FormSignIn from "@/components/form/FormSignIn";
+import FormSignIn from "@/components/shared/form/FormSignIn";
 import Showcase from "@/components/shared/Showcase";
 import GoogleSignin from "@/helpers/SigninGoogleBtn";
 import { ChevronLeft } from "lucide-react";

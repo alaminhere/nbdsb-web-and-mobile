@@ -1,5 +1,5 @@
-import FormSignUp from "@/components/form/FormSignUp";
-import Showcase from "@/components/shared/Showcase"; 
+import FormSignUp from "@/components/shared/form/FormSignUp";
+import Showcase from "@/components/shared/Showcase";
 import GoogleSignin from "@/helpers/SigninGoogleBtn";
 import { ChevronLeft } from "lucide-react";
 import Link from "next/link";

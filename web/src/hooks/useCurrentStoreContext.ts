@@ -7,6 +7,7 @@ const useCurrentUserContext = () => {
 
   const user = data?.data;
   const role = user?.role ?? "user";
+  const isAdmin = Boolean(role) && role !== "user";
 
   const { permissions } = getPermissionsByRole(role);
   const can = (module: PermissionModule, action: PermissionAction): boolean => {
@@ -17,6 +18,8 @@ const useCurrentUserContext = () => {
     user: user || null,
     permissions,
     can,
+    role: user?.role,
+    isAdmin: isAdmin,
     error: isError,
     isLoading: isLoading,
   };

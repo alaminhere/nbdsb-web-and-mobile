@@ -9,8 +9,8 @@ const SectionBar = ({
 }) => {
   return (
     <div className={`${className}`}>
-      <h2 className="text-[32px] capitalize"> {title} </h2>
-      <p className="mt-1 capitalize"> {description}</p>
+      <h2 className=""> {title} </h2>
+      <p className="mt-1"> {description}</p>
     </div>
   );
 };

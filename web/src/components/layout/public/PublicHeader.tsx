@@ -34,7 +34,7 @@ const MenuItems = [
 const PublicHeader = () => {
   return (
     <header className="bg-background/30 border-border fixed top-0 right-0 left-0 z-100 border-b backdrop-blur-xl">
-      <div className="app-container text-text flex items-center justify-between px-5 py-3.5">
+      <div className="app-container text-text flex items-center justify-between px-4 py-3.5">
         <Logo />
         {/* Desktop Menu */}
         <Suspense fallback={<Loading />}>

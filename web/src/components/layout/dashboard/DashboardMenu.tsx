@@ -24,6 +24,12 @@ import getApiErrorMessage from "@/helpers/getApiErrorMessage";
 import MenuItem from "./MenuItem";
 import useCurrentUserContext from "@/hooks/useCurrentStoreContext";
 import { PermissionAction, PermissionModule } from "@/types/permission.types";
+import {
+  clearLocalSession,
+  finishManualLogout,
+  startManualLogout,
+} from "@/socket/session";
+import { useDispatch } from "react-redux";
 
 const USER_MENU = [
   {
@@ -76,7 +82,7 @@ const MANAGEMENT_MENU = [
         name: "Admin Overview",
         icon: LayoutDashboard,
         href: "/admin",
-        permission: "users",
+        permission: "overview",
         action: "view",
       },
       {
@@ -129,22 +135,28 @@ const MANAGEMENT_MENU = [
     ],
   },
 ];
+
 const Dashboard = () => {
+  const dispatch = useDispatch();
   const router = useRouter();
   const pathname = usePathname();
   const { can } = useCurrentUserContext();
   const [signOut, { isLoading }] = useSignOutMutation();
 
   const onSignOut = async () => {
+    startManualLogout();
+
     try {
       const res = await signOut().unwrap();
-      if (!res) return;
-      handleAlert(res.success, res.message);
       if (res.success) {
+        clearLocalSession(dispatch);
+        handleAlert(res.success, res.message);
         router.push("/signin");
       }
     } catch (err) {
       handleAlert(false, getApiErrorMessage(err));
+    } finally {
+      finishManualLogout();
     }
   };
 
@@ -165,6 +177,7 @@ const Dashboard = () => {
                       active={pathname === item.href}
                       icon={<Icon size={14} />}
                       label={item.name}
+                      className="rounded-md"
                     />
                   </Link>
                 );
@@ -193,6 +206,7 @@ const Dashboard = () => {
                       active={pathname === item.href}
                       icon={<Icon size={14} />}
                       label={item.name}
+                      className="rounded-md"
                     />
                   </Link>
                 );

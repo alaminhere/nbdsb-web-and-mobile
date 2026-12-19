@@ -7,10 +7,11 @@ import { useEffect } from "react";
 import Pagination from "../shared/Pagination";
 import { useLazyGetBloodRequestsQuery } from "@/redux/feature/bloodRequestApi";
 import RequestCard from "../shared/RequestCard";
+import { useRoom } from "@/hooks/useRoom";
 
 const BloodRequestSection = () => {
+  useRoom("blood-requests");
   const searchParams = useSearchParams();
-
   const currentGroup = searchParams.get("group")?.toLowerCase();
   const currentDivision = searchParams.get("division")?.toLowerCase();
   const currentDistrict = searchParams.get("district")?.toLowerCase();

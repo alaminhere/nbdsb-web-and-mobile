@@ -2,8 +2,8 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 
-import Button from "../ui/button";
-import Input from "../ui/input";
+import Button from "../../ui/button";
+import Input from "../../ui/input";
 
 import handleAlert from "@/helpers/handleAlert";
 import getApiErrorMessage from "@/helpers/getApiErrorMessage";

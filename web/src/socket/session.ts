@@ -8,3 +8,15 @@ export function clearLocalSession(dispatch: Dispatch<UnknownAction>) {
   clearAllRooms();
   dispatch(baseApi.util.resetApiState());
 }
+
+let manualLogoutInProgress = false;
+
+export const startManualLogout = () => {
+  manualLogoutInProgress = true;
+};
+
+export const finishManualLogout = () => {
+  manualLogoutInProgress = false;
+};
+
+export const isManualLogoutInProgress = () => manualLogoutInProgress;

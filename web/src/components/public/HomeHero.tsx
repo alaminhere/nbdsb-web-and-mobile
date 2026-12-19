@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Button from "@/components/ui/button";
 import BloodHeart from "@/components/ui/BloodHeart";
-import RequestLabel from "@/components/shared/RequestLabel";
+import RequestStatusBadge from "@/components/shared/dashboard/RequestStatusBadge";
 import ProgressBar from "@/components/shared/ProgressBar";
 
 const Hero = () => {
@@ -78,7 +78,10 @@ const Hero = () => {
             <div className="min-w-0 flex-1 pb-3 group-last:pb-0">
               <div className="border-border bg-secondary-bg rounded-2xl border p-4 shadow-lg md:p-5">
                 <div className="flex items-center justify-between gap-3">
-                  <RequestLabel label="Critical request" variant="critical" />
+                  <RequestStatusBadge
+                    label="Critical request"
+                    variant="critical"
+                  />
                   <span className="p12 text-text-muted">Posted 8 min ago</span>
                 </div>
 

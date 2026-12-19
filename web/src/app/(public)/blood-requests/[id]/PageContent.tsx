@@ -13,14 +13,18 @@ import { useGetMeQuery } from "@/redux/feature/authApi";
 import { useGetBloodRequestByIdQuery } from "@/redux/feature/bloodRequestApi";
 import Breadcrumb from "@/components/shared/Breadcrumb";
 import ShareMenu from "@/components/shared/ShareMenu";
-import RequestLabel, { VariantClass } from "@/components/shared/RequestLabel";
 import UserAvatar from "@/components/shared/UserAvatar";
 import Button from "@/components/ui/button";
 import formatDate, { getDaysSince } from "@/helpers/formatDate";
 
-import { BLOOD_GROUP_LABEL, BloodGroup } from "@/types/index.types";
+import {
+  BLOOD_GROUP_LABEL,
+  BloodGroup,
+  RequestStatus,
+} from "@/types/index.types";
 import Loading from "@/components/shared/Loading";
 import EmptyState from "@/components/shared/EmptyState";
+import RequestStatusBadge from "@/components/shared/dashboard/RequestStatusBadge";
 
 const PageContent = () => {
   const params = useParams();
@@ -83,12 +87,15 @@ const PageContent = () => {
       <div className="border-border flex items-center justify-between gap-4 border-b pb-6">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <RequestLabel label={request.urgency} variant={request.urgency} />
+            <RequestStatusBadge
+              label={request.urgency}
+              variant={request.urgency}
+            />
 
             {statusKey && (
-              <RequestLabel
+              <RequestStatusBadge
                 label={statusKey}
-                variant={statusKey as keyof VariantClass}
+                variant={statusKey as RequestStatus}
               />
             )}
           </div>
